@@ -1,0 +1,12 @@
+services:
+  si-auto-attach-server:
+    build: .
+    container_name: si-auto-attach-server
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8010}:8010"
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
+      - ${HOST_CACHE_DIR:-./scipaper}:/app/cache
