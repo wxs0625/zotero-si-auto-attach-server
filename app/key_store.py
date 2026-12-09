@@ -301,9 +301,13 @@ class ApiKeyStore:
     ) -> tuple[ApiKeyEntry, bool]:
         clean_id = str(user_id).strip()
         clean_username = str(username or clean_id).strip()
+        if not clean_id:
+            raise ValueError("Zotero User ID 不能为空")
+
         with self._lock:
+            # 1. Match by immutable numeric Zotero User ID (strictly 1:1)
             for e in self._entries:
-                if e.zotero_user_id and e.zotero_user_id == clean_id:
+                if e.zotero_user_id and e.zotero_user_id.strip() == clean_id:
                     self._rollover_if_needed(e)
                     if clean_username and e.zotero_username != clean_username:
                         e.zotero_username = clean_username
@@ -311,7 +315,17 @@ class ApiKeyStore:
                     self._save_locked()
                     return e, False
 
-            # Create new entry
+            # 2. Secondary match by normalized Zotero Username to prevent duplicates
+            if clean_username:
+                for e in self._entries:
+                    if e.zotero_username and e.zotero_username.strip().lower() == clean_username.lower():
+                        self._rollover_if_needed(e)
+                        if not e.zotero_user_id:
+                            e.zotero_user_id = clean_id
+                        self._save_locked()
+                        return e, False
+
+            # 3. Create strictly one new entry if no record exists for this Zotero account
             entry = ApiKeyEntry(
                 id=uuid.uuid4().hex[:12],
                 key=f"sia_{secrets.token_hex(16)}",

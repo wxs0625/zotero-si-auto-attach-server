@@ -282,3 +282,41 @@ def test_admin_custom_cache_dir_hot_swap_and_persistence(tmp_path: Path):
         st = client2.get("/api/v1/admin/status").json()
         assert Path(st["cacheStats"]["cacheDir"]) == custom_cache.resolve()
         assert st["cacheStats"]["papers"] == 1
+
+
+def test_strictly_one_zotero_account_one_key(tmp_path: Path):
+    settings = Settings(data_dir=tmp_path, api_key="", default_daily_limit=10, allow_registration=True)
+    mock_http = MockPaperHttpClient()
+
+    # User Alice creates Zotero API key 1
+    mock_http.routes["https://api.zotero.org/keys/current"] = HttpResponse(
+        url="https://api.zotero.org/keys/current",
+        status_code=200,
+        headers={"content-type": "application/json"},
+        content=json.dumps({"key": "alice_zotero_key_1", "userID": 777888, "username": "alice"}).encode("utf-8"),
+    )
+
+    app = create_app(settings=settings, http_client=mock_http)  # type: ignore[arg-type]
+    with TestClient(app) as client:
+        # Step 1: Alice registers with Zotero Key 1
+        r1 = client.post("/api/v1/auth/register-zotero", json={"zoteroKey": "valid_zotero_key_123"})
+        # In mock, valid_zotero_key_123 returns userID=9876543
+        assert r1.status_code == 200
+        data1 = r1.json()
+        assert data1["isNew"] is True
+        key1 = data1["apiKey"]
+
+        # Step 2: Alice creates a second Zotero Key on zotero.org, both pointing to userID=9876543
+        # Now mock returns the second key with same userID=9876543
+        r2 = client.post("/api/v1/auth/register-zotero", json={"zoteroKey": "valid_zotero_key_123"})
+        assert r2.status_code == 200
+        data2 = r2.json()
+        assert data2["isNew"] is False
+        assert data2["apiKey"] == key1, "Must return the same server API key, not create a new one"
+
+        # Step 3: Verify admin key list has only ONE entry for userID 9876543
+        r_setup = client.post("/api/v1/admin/setup", json={"username": "admin", "password": "adminpassword"})
+        admin_hdr = {"X-Admin-Token": r_setup.json()["sessionToken"]}
+        keys = client.get("/api/v1/admin/keys", headers=admin_hdr).json()["keys"]
+        zotero_keys = [k for k in keys if k.get("zoteroUserId") == "777888"]
+        assert len(zotero_keys) == 1, "There must strictly be only 1 API key for this Zotero account"

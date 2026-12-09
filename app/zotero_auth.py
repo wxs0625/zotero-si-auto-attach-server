@@ -118,8 +118,9 @@ async def verify_zotero_account(
     user_id: Optional[str] = None,
     http_client: HttpClient,
 ) -> dict:
+    # Authenticating with Zotero API Key ensures proof of account ownership
     if key and key.strip():
         return await verify_zotero_key(key.strip(), http_client)
     if user_id and user_id.strip():
         return await verify_zotero_user_id(user_id.strip(), http_client)
-    return {"ok": False, "status": 400, "error": "请提供 Zotero API Key 或 Zotero User ID"}
+    return {"ok": False, "status": 400, "error": "请提供有效的 Zotero API Key（可在 zotero.org/settings/keys 免费创建）"}

@@ -326,7 +326,10 @@
     <!-- 注册 / 找回 API Key 面板 -->
     <div id="reg-card" class="card">
       <h2>🔑 验证 Zotero 账户并获取 API Key</h2>
-      <p class="card-desc">系统将调用 Zotero 官方 API（<code>api.zotero.org</code>）核验您的账户并自动绑定生成专属 API Key（如已注册过，将自动为您找回原 Key 与今日剩余配额）。</p>
+      <p class="card-desc">系统将调用 Zotero 官方 API（<code>api.zotero.org</code>）核验您的账户并绑定生成专属 API Key。</p>
+      <div style="background:rgba(59, 130, 246, 0.08); border:1px solid rgba(59, 130, 246, 0.3); border-radius:8px; padding:10px 14px; margin-bottom:16px; font-size:12.5px; color:#93c5fd;">
+        🛡️ <strong>一账户一 Key 原则</strong>：每个 Zotero 账户（以官方 User ID 为准）<strong>终身唯一对应 1 个专属 API Key</strong>。重复验证将自动找回已绑定的 API Key 与今日配额进度，无法重复获取多个 Key。
+      </div>
 
       <div class="field">
         <label for="zotero-key">Zotero API Key（推荐，即刻验证）</label>
@@ -374,7 +377,7 @@
           <button id="btn-copy-key" class="primary sm" type="button">一键复制 API Key</button>
         </div>
         <div id="res-key" class="key-display"></div>
-        <div style="font-size:12px; color:var(--muted);">请妥善保存此 API Key；后续也可随时使用相同 Zotero 账户重新找回。</div>
+        <div id="res-note" style="font-size:12px; color:var(--muted);">每个 Zotero 账户唯一绑定此 API Key，后续验证可随时重新找回。</div>
       </div>
 
       <div class="quota-grid">
@@ -518,7 +521,13 @@
         }
 
         currentApiKey = data.apiKey;
-        $("res-title").textContent = data.isNew ? "🎉 注册成功！专属 API Key 已就绪" : "👋 欢迎回来！已找回您的专属 API Key";
+        if (data.isNew) {
+          $("res-title").textContent = "🎉 注册成功！专属 API Key 已就绪";
+          $("res-note").textContent = "每个 Zotero 账户唯一绑定 1 个专属 API Key，后续使用相同 Zotero 账户验证可随时找回。";
+        } else {
+          $("res-title").textContent = "👋 账户已绑定：已为您找回专属 API Key";
+          $("res-note").textContent = "检测到该 Zotero 账户已拥有绑定的专属 API Key（每个账户仅限 1 个），已为您直接找回，配额进度保持同步。";
+        }
         $("res-username").textContent = data.zoteroUsername || "Zotero 用户";
         $("res-userid").textContent = data.zoteroUserId || "-";
         $("res-avatar").textContent = (data.zoteroUsername || "Z")[0].toUpperCase();
