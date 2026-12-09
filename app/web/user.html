@@ -4,13 +4,22 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Zotero SI Auto-Attach 用户中心与注册</title>
+  <script>
+    (function() {
+      const saved = localStorage.getItem("sia_theme") || "dark";
+      document.documentElement.setAttribute("data-theme", saved);
+    })();
+  </script>
   <style>
-    :root {
+    /* 1. 深色黑夜（默认）: dark (Slate Dark) */
+    :root, [data-theme="dark"] {
       --bg: #0b1120;
-      --card: rgba(30, 41, 59, 0.72);
+      --bg-gradient: radial-gradient(circle at 85% 15%, #1e293b 0%, #0b1120 60%);
+      --card: rgba(30, 41, 59, 0.75);
       --card-border: rgba(255, 255, 255, 0.09);
-      --card-hover: rgba(51, 65, 85, 0.55);
+      --card-hover: rgba(51, 65, 85, 0.6);
       --text: #f8fafc;
+      --text-title: #ffffff;
       --muted: #94a3b8;
       --primary: #3b82f6;
       --primary-hover: #2563eb;
@@ -21,19 +30,154 @@
       --warn: #f59e0b;
       --danger: #ef4444;
       --input-bg: rgba(15, 23, 42, 0.85);
-      --radius: 14px;
-      --radius-sm: 8px;
+      --input-border: rgba(255, 255, 255, 0.12);
+      --btn-bg: #334155;
+      --btn-hover: #475569;
+      --btn-text: #f8fafc;
+      --box-bg: #090e17;
+      --guide-bg: rgba(15, 23, 42, 0.85);
+      --help-bg: rgba(30, 41, 59, 0.5);
+      --step-bg: rgba(30, 41, 59, 0.45);
+      --mockup-bg: #1e293b;
+      --mockup-header: #0f172a;
+      --banner-bg: linear-gradient(90deg, rgba(59, 130, 246, 0.12) 0%, rgba(30, 41, 59, 0.45) 100%);
+      --banner-border: rgba(59, 130, 246, 0.35);
+      --banner-text: #bfdbfe;
+      --code-bg: rgba(51, 65, 85, 0.7);
+      --code-color: #93c5fd;
+      --key-color: #6ee7b7;
+      --shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
+      --theme-picker-bg: rgba(30, 41, 59, 0.65);
     }
+
+    /* 2. 浅色明亮（清爽学术白）: light (Academic Crisp Light) */
+    [data-theme="light"] {
+      --bg: #f8fafc;
+      --bg-gradient: radial-gradient(circle at 85% 15%, #e2e8f0 0%, #f8fafc 65%);
+      --card: #ffffff;
+      --card-border: rgba(203, 213, 225, 0.85);
+      --card-hover: #f1f5f9;
+      --text: #334155;
+      --text-title: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-glow: rgba(37, 99, 235, 0.16);
+      --zotero-red: #cc292b;
+      --success: #059669;
+      --success-glow: rgba(5, 150, 105, 0.16);
+      --warn: #d97706;
+      --danger: #dc2626;
+      --input-bg: #ffffff;
+      --input-border: #cbd5e1;
+      --btn-bg: #e2e8f0;
+      --btn-hover: #cbd5e1;
+      --btn-text: #1e293b;
+      --box-bg: #f8fafc;
+      --guide-bg: #f8fafc;
+      --help-bg: #f8fafc;
+      --step-bg: #ffffff;
+      --mockup-bg: #ffffff;
+      --mockup-header: #f1f5f9;
+      --banner-bg: linear-gradient(90deg, rgba(219, 234, 254, 0.6) 0%, rgba(241, 245, 249, 0.8) 100%);
+      --banner-border: rgba(147, 197, 253, 0.7);
+      --banner-text: #1e40af;
+      --code-bg: #f1f5f9;
+      --code-color: #1d4ed8;
+      --key-color: #047857;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --theme-picker-bg: rgba(241, 245, 249, 0.9);
+    }
+
+    /* 3. 极光深蓝（科技海军蓝）: ocean (Aurora Navy) */
+    [data-theme="ocean"] {
+      --bg: #071527;
+      --bg-gradient: radial-gradient(circle at 85% 15%, #0f3057 0%, #071527 65%);
+      --card: rgba(14, 38, 66, 0.85);
+      --card-border: rgba(56, 189, 248, 0.18);
+      --card-hover: rgba(20, 52, 90, 0.8);
+      --text: #f0f9ff;
+      --text-title: #ffffff;
+      --muted: #7dd3fc;
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --primary-glow: rgba(2, 132, 199, 0.25);
+      --zotero-red: #f43f5e;
+      --success: #10b981;
+      --success-glow: rgba(16, 185, 129, 0.25);
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --input-bg: rgba(6, 21, 38, 0.9);
+      --input-border: rgba(56, 189, 248, 0.25);
+      --btn-bg: #1e3a5f;
+      --btn-hover: #294e7e;
+      --btn-text: #f0f9ff;
+      --box-bg: rgba(6, 21, 38, 0.85);
+      --guide-bg: rgba(6, 21, 38, 0.85);
+      --help-bg: rgba(14, 38, 66, 0.6);
+      --step-bg: rgba(14, 38, 66, 0.5);
+      --mockup-bg: #0f2744;
+      --mockup-header: #07192f;
+      --banner-bg: linear-gradient(90deg, rgba(2, 132, 199, 0.15) 0%, rgba(14, 38, 66, 0.6) 100%);
+      --banner-border: rgba(56, 189, 248, 0.35);
+      --banner-text: #bae6fd;
+      --code-bg: rgba(3, 105, 161, 0.25);
+      --code-color: #38bdf8;
+      --key-color: #34d399;
+      --shadow: 0 12px 36px rgba(0, 0, 0, 0.4);
+      --theme-picker-bg: rgba(14, 38, 66, 0.8);
+    }
+
+    /* 4. 清新青绿（护眼森绿）: emerald (Forest Mint) */
+    [data-theme="emerald"] {
+      --bg: #061c16;
+      --bg-gradient: radial-gradient(circle at 85% 15%, #0f3d32 0%, #061c16 65%);
+      --card: rgba(12, 47, 39, 0.82);
+      --card-border: rgba(52, 211, 153, 0.18);
+      --card-hover: rgba(18, 64, 53, 0.8);
+      --text: #f0fdf4;
+      --text-title: #ffffff;
+      --muted: #86efac;
+      --primary: #059669;
+      --primary-hover: #047857;
+      --primary-glow: rgba(5, 150, 105, 0.25);
+      --zotero-red: #f43f5e;
+      --success: #10b981;
+      --success-glow: rgba(16, 185, 129, 0.25);
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --input-bg: rgba(4, 25, 19, 0.9);
+      --input-border: rgba(52, 211, 153, 0.25);
+      --btn-bg: #144738;
+      --btn-hover: #1c5e4b;
+      --btn-text: #f0fdf4;
+      --box-bg: rgba(4, 25, 19, 0.85);
+      --guide-bg: rgba(4, 25, 19, 0.85);
+      --help-bg: rgba(12, 47, 39, 0.6);
+      --step-bg: rgba(12, 47, 39, 0.5);
+      --mockup-bg: #0d382d;
+      --mockup-header: #052119;
+      --banner-bg: linear-gradient(90deg, rgba(5, 150, 105, 0.15) 0%, rgba(12, 47, 39, 0.6) 100%);
+      --banner-border: rgba(52, 211, 153, 0.35);
+      --banner-text: #bbf7d0;
+      --code-bg: rgba(4, 120, 87, 0.25);
+      --code-color: #6ee7b7;
+      --key-color: #34d399;
+      --shadow: 0 12px 36px rgba(0, 0, 0, 0.4);
+      --theme-picker-bg: rgba(12, 47, 39, 0.8);
+    }
+
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
-      background: radial-gradient(circle at 85% 15%, #1e293b 0%, var(--bg) 60%);
+      background: var(--bg-gradient);
       color: var(--text);
       min-height: 100vh;
       padding: 36px 18px 72px;
       line-height: 1.55;
       -webkit-font-smoothing: antialiased;
+      transition: background 0.3s ease, color 0.3s ease;
     }
     .container {
       max-width: 820px;
@@ -74,7 +218,7 @@
       font-size: 22px;
       font-weight: 700;
       letter-spacing: -0.01em;
-      color: #fff;
+      color: var(--text-title);
     }
     .title-wrap p {
       margin: 4px 0 0;
@@ -87,6 +231,39 @@
       gap: 10px;
       flex-wrap: wrap;
     }
+
+    /* 主题切换胶囊栏 */
+    .theme-picker {
+      display: inline-flex;
+      align-items: center;
+      background: var(--theme-picker-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+      backdrop-filter: blur(8px);
+    }
+    .theme-opt {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+    .theme-opt:hover {
+      color: var(--text-title);
+    }
+    .theme-opt.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 8px var(--primary-glow);
+    }
+
     .badge {
       display: inline-flex;
       align-items: center;
@@ -95,25 +272,25 @@
       border-radius: 999px;
       font-size: 12px;
       font-weight: 600;
-      background: rgba(30, 41, 59, 0.8);
+      background: var(--theme-picker-bg);
       border: 1px solid var(--card-border);
       backdrop-filter: blur(8px);
     }
-    .badge.ok { color: #6ee7b7; border-color: rgba(16, 185, 129, 0.35); background: rgba(16, 185, 129, 0.1); }
-    .badge.warn { color: #fcd34d; border-color: rgba(245, 158, 11, 0.35); background: rgba(245, 158, 11, 0.1); }
+    .badge.ok { color: var(--success); border-color: rgba(16, 185, 129, 0.35); background: rgba(16, 185, 129, 0.1); }
+    .badge.warn { color: var(--warn); border-color: rgba(245, 158, 11, 0.35); background: rgba(245, 158, 11, 0.1); }
     .dot {
       width: 7px;
       height: 7px;
       border-radius: 50%;
       background: currentColor;
     }
-    .badge.ok .dot { box-shadow: 0 0 8px #10b981; }
+    .badge.ok .dot { box-shadow: 0 0 8px currentColor; }
 
     a.link-btn {
       text-decoration: none;
-      color: #cbd5e1;
+      color: var(--muted);
       border: 1px solid var(--card-border);
-      background: rgba(30, 41, 59, 0.6);
+      background: var(--theme-picker-bg);
       padding: 6px 13px;
       border-radius: 8px;
       font-size: 12.5px;
@@ -124,9 +301,8 @@
       gap: 6px;
     }
     a.link-btn:hover {
-      color: #fff;
-      background: #334155;
-      border-color: rgba(255, 255, 255, 0.18);
+      color: var(--text-title);
+      border-color: var(--card-border);
     }
 
     /* 3 步导航指示条 */
@@ -137,9 +313,9 @@
       margin-top: 4px;
     }
     .step-item {
-      background: rgba(30, 41, 59, 0.45);
+      background: var(--step-bg);
       border: 1px solid var(--card-border);
-      border-radius: var(--radius-sm);
+      border-radius: 10px;
       padding: 12px 14px;
       display: flex;
       align-items: center;
@@ -152,7 +328,7 @@
       border-radius: 50%;
       background: rgba(59, 130, 246, 0.15);
       border: 1px solid rgba(59, 130, 246, 0.4);
-      color: #93c5fd;
+      color: var(--primary);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -163,7 +339,7 @@
     .step-text .s-title {
       font-size: 13px;
       font-weight: 600;
-      color: #e2e8f0;
+      color: var(--text-title);
     }
     .step-text .s-desc {
       font-size: 11.5px;
@@ -177,13 +353,15 @@
       border: 1px solid var(--card-border);
       border-radius: var(--radius);
       padding: 24px;
-      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
+      box-shadow: var(--shadow);
       backdrop-filter: blur(14px);
+      transition: background 0.3s ease, border-color 0.3s ease;
     }
     .card h2 {
       margin: 0 0 6px;
       font-size: 17px;
       font-weight: 600;
+      color: var(--text-title);
       display: flex;
       align-items: center;
       gap: 8px;
@@ -196,13 +374,13 @@
 
     /* 规则保护条 */
     .rule-banner {
-      background: linear-gradient(90deg, rgba(59, 130, 246, 0.1) 0%, rgba(30, 41, 59, 0.4) 100%);
-      border: 1px solid rgba(59, 130, 246, 0.32);
+      background: var(--banner-bg);
+      border: 1px solid var(--banner-border);
       border-radius: 10px;
       padding: 12px 16px;
       margin-bottom: 18px;
       font-size: 12.5px;
-      color: #bfdbfe;
+      color: var(--banner-text);
       display: flex;
       align-items: flex-start;
       gap: 10px;
@@ -211,7 +389,7 @@
     .rule-banner svg {
       width: 18px;
       height: 18px;
-      fill: #60a5fa;
+      fill: currentColor;
       flex-shrink: 0;
       margin-top: 2px;
     }
@@ -224,7 +402,7 @@
       font-size: 13.5px;
       font-weight: 600;
       margin-bottom: 7px;
-      color: #f1f5f9;
+      color: var(--text-title);
     }
     .hint {
       font-size: 12px;
@@ -242,7 +420,7 @@
       width: 100%;
       padding: 11px 14px;
       border-radius: var(--radius-sm);
-      border: 1px solid var(--card-border);
+      border: 1px solid var(--input-border);
       background: var(--input-bg);
       color: var(--text);
       font-size: 14px;
@@ -260,8 +438,8 @@
     }
     button {
       border: 1px solid var(--card-border);
-      background: #334155;
-      color: var(--text);
+      background: var(--btn-bg);
+      color: var(--btn-text);
       padding: 10px 16px;
       border-radius: var(--radius-sm);
       font-size: 13.5px;
@@ -275,18 +453,18 @@
       gap: 7px;
     }
     button:hover {
-      background: #475569;
-      border-color: rgba(255, 255, 255, 0.16);
+      background: var(--btn-hover);
+      border-color: var(--card-border);
     }
     button:disabled { opacity: 0.55; cursor: not-allowed; }
     button.primary {
       background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
       border-color: var(--primary);
       color: #fff;
-      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+      box-shadow: 0 4px 14px var(--primary-glow);
     }
     button.primary:hover {
-      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.5);
+      box-shadow: 0 6px 20px var(--primary-glow);
       transform: translateY(-1px);
     }
     button.sm {
@@ -301,7 +479,7 @@
       border-radius: var(--radius-sm);
       font-size: 13.5px;
       display: none;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
       backdrop-filter: blur(10px);
       animation: fadeIn 0.25s ease-out;
     }
@@ -310,13 +488,13 @@
       to { opacity: 1; transform: translateY(0); }
     }
     .toast.show { display: block; }
-    .toast.ok { background: rgba(16, 185, 129, 0.18); border: 1px solid rgba(16, 185, 129, 0.5); color: #6ee7b7; }
-    .toast.err { background: rgba(239, 68, 68, 0.18); border: 1px solid rgba(239, 68, 68, 0.5); color: #fca5a5; }
+    .toast.ok { background: rgba(16, 185, 129, 0.18); border: 1px solid rgba(16, 185, 129, 0.5); color: var(--success); }
+    .toast.err { background: rgba(239, 68, 68, 0.18); border: 1px solid rgba(239, 68, 68, 0.5); color: var(--danger); }
     .hidden { display: none !important; }
 
     /* 注册结果展示面板 */
     .result-card {
-      background: linear-gradient(135deg, rgba(30, 41, 59, 0.9) 0%, rgba(15, 23, 42, 0.95) 100%);
+      background: var(--card);
       border: 1px solid rgba(16, 185, 129, 0.45);
       border-radius: var(--radius);
       padding: 26px;
@@ -344,8 +522,8 @@
       box-shadow: 0 6px 16px rgba(244, 63, 94, 0.35);
     }
     .key-box {
-      background: #090e17;
-      border: 1px solid rgba(51, 65, 85, 0.9);
+      background: var(--box-bg);
+      border: 1px solid var(--card-border);
       border-radius: 10px;
       padding: 16px;
       margin: 16px 0;
@@ -357,7 +535,7 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 15.5px;
       font-weight: 700;
-      color: #6ee7b7;
+      color: var(--key-color);
       word-break: break-all;
       letter-spacing: 0.02em;
     }
@@ -370,7 +548,7 @@
       margin: 16px 0 20px;
     }
     .quota-item {
-      background: rgba(15, 23, 42, 0.7);
+      background: var(--box-bg);
       border: 1px solid var(--card-border);
       border-radius: 10px;
       padding: 12px 14px;
@@ -384,27 +562,27 @@
     .quota-item .q-val {
       font-size: 20px;
       font-weight: 700;
-      color: var(--text);
+      color: var(--text-title);
     }
     .progress-bar-bg {
       width: 100%;
       height: 7px;
       border-radius: 999px;
-      background: rgba(51, 65, 85, 0.6);
+      background: var(--card-border);
       overflow: hidden;
       margin-top: 8px;
     }
     .progress-bar-fill {
       height: 100%;
-      background: linear-gradient(90deg, #3b82f6 0%, #10b981 100%);
+      background: linear-gradient(90deg, var(--primary) 0%, var(--success) 100%);
       border-radius: 999px;
       width: 0%;
       transition: width 0.4s ease;
     }
 
-    /* 客户端配置模拟器交互图 */
+    /* 客户端配置引导与模拟器 */
     .setup-guide {
-      background: rgba(15, 23, 42, 0.85);
+      background: var(--guide-bg);
       border: 1px dashed rgba(59, 130, 246, 0.4);
       border-radius: 12px;
       padding: 18px 20px;
@@ -417,38 +595,38 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      color: #e2e8f0;
+      color: var(--text);
     }
     .setup-guide ol li { line-height: 1.6; }
     code {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      background: rgba(51, 65, 85, 0.7);
+      background: var(--code-bg);
       padding: 2px 7px;
       border-radius: 6px;
       font-size: 12.5px;
-      color: #93c5fd;
+      color: var(--code-color);
     }
 
     /* Zotero 首选项视觉模拟器 */
     .zotero-window-mockup {
       margin-top: 14px;
-      background: #1e293b;
-      border: 1px solid #334155;
+      background: var(--mockup-bg);
+      border: 1px solid var(--card-border);
       border-radius: 8px;
       overflow: hidden;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.2);
     }
     .mockup-header {
-      background: #0f172a;
+      background: var(--mockup-header);
       padding: 7px 12px;
       display: flex;
       align-items: center;
       gap: 6px;
       font-size: 11.5px;
       color: var(--muted);
-      border-bottom: 1px solid #334155;
+      border-bottom: 1px solid var(--card-border);
     }
-    .mockup-dot { width: 9px; height: 9px; border-radius: 50%; background: #475569; }
+    .mockup-dot { width: 9px; height: 9px; border-radius: 50%; background: #94a3b8; }
     .mockup-body {
       padding: 12px 14px;
       display: flex;
@@ -462,8 +640,8 @@
       justify-content: space-between;
       gap: 10px;
       padding: 6px 10px;
-      background: rgba(15, 23, 42, 0.5);
-      border: 1px solid rgba(255, 255, 255, 0.05);
+      background: var(--box-bg);
+      border: 1px solid var(--card-border);
       border-radius: 6px;
     }
     .mockup-field.highlight {
@@ -473,7 +651,7 @@
 
     /* 帮助教程卡片 */
     .help-card {
-      background: rgba(30, 41, 59, 0.5);
+      background: var(--help-bg);
       border: 1px solid var(--card-border);
       border-radius: var(--radius);
       padding: 22px;
@@ -483,7 +661,7 @@
       margin: 0 0 10px;
       font-size: 15px;
       font-weight: 600;
-      color: #f1f5f9;
+      color: var(--text-title);
       display: flex;
       align-items: center;
       gap: 8px;
@@ -494,33 +672,11 @@
       display: flex;
       flex-direction: column;
       gap: 7px;
-      color: #cbd5e1;
+      color: var(--text);
     }
     .help-card a {
-      color: #60a5fa;
+      color: var(--primary);
       text-decoration: underline;
-    }
-
-    /* 常见问题折叠面板 */
-    .faq-item {
-      border-top: 1px solid rgba(51, 65, 85, 0.5);
-      padding-top: 12px;
-      margin-top: 12px;
-    }
-    .faq-q {
-      font-weight: 600;
-      color: #f1f5f9;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      user-select: none;
-    }
-    .faq-a {
-      font-size: 13px;
-      color: var(--muted);
-      margin-top: 6px;
-      line-height: 1.5;
     }
 
     @media (max-width: 640px) {
@@ -548,6 +704,13 @@
         </div>
       </div>
       <div class="nav-actions">
+        <!-- 主题切换栏 -->
+        <div class="theme-picker" title="切换页面主题风格">
+          <button type="button" class="theme-opt" data-set-theme="dark" title="深邃黑夜">🌙 深色</button>
+          <button type="button" class="theme-opt" data-set-theme="light" title="清爽明亮">☀️ 浅色</button>
+          <button type="button" class="theme-opt" data-set-theme="ocean" title="极光深蓝">🌊 蓝调</button>
+          <button type="button" class="theme-opt" data-set-theme="emerald" title="清新森绿">🍃 青绿</button>
+        </div>
         <span id="badge-reg-status" class="badge ok"><span class="dot"></span>开放注册中</span>
         <a class="link-btn" href="/admin" title="服务端管理员后台入口">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>
@@ -609,7 +772,7 @@
         </div>
         <div class="hint">
           只需在 Zotero 官网创建一个<strong>只读</strong>密钥即可（无需任何写入或文件上传权限，完全安全）。
-          <a href="https://www.zotero.org/settings/keys/new" target="_blank" rel="noopener noreferrer" style="color:#60a5fa; font-weight:600; text-decoration:none;">
+          <a href="https://www.zotero.org/settings/keys/new" target="_blank" rel="noopener noreferrer" style="color:var(--primary); font-weight:600; text-decoration:none;">
             立即前往 zotero.org 生成 API Key ↗
           </a>
         </div>
@@ -630,17 +793,17 @@
         <div>
           <div style="font-size:17px; font-weight:700;" id="res-title">🎉 注册成功！专属 API Key 已就绪</div>
           <div style="font-size:13px; color:var(--muted); margin-top:2px;">
-            已认证 Zotero 账户：<strong id="res-username" style="color:#f1f5f9;"></strong>
+            已认证 Zotero 账户：<strong id="res-username" style="color:var(--text-title);"></strong>
             <span style="margin: 0 4px;">·</span>
-            官方永久 User ID：<code id="res-userid" style="color:#6ee7b7;"></code>
+            官方永久 User ID：<code id="res-userid" style="color:var(--key-color);"></code>
           </div>
         </div>
       </div>
 
       <div class="key-box">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <span style="font-size:13px; font-weight:600; color:#e2e8f0; display:flex; align-items:center; gap:6px;">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="#6ee7b7"><path d="M12.65 10C11.83 7.67 9.61 6 7 6c-3.31 0-6 2.69-6 6s2.69 6 6 6c2.61 0 4.83-1.67 5.65-4H17v4h4v-4h2v-4H12.65zM7 14c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/></svg>
+          <span style="font-size:13px; font-weight:600; color:var(--text-title); display:flex; align-items:center; gap:6px;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" style="color:var(--key-color);"><path d="M12.65 10C11.83 7.67 9.61 6 7 6c-3.31 0-6 2.69-6 6s2.69 6 6 6c2.61 0 4.83-1.67 5.65-4H17v4h4v-4h2v-4H12.65zM7 14c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/></svg>
             您的专属服务端 API Key：
           </span>
           <button id="btn-copy-key" class="primary sm" type="button">一键复制 API Key</button>
@@ -661,7 +824,7 @@
         </div>
         <div class="quota-item">
           <div class="q-label">今日剩余可用</div>
-          <div id="res-remaining" class="q-val" style="color:#6ee7b7;">-</div>
+          <div id="res-remaining" class="q-val" style="color:var(--key-color);">-</div>
         </div>
       </div>
       <div>
@@ -677,8 +840,8 @@
       <!-- 客户端配置引导与模拟器 -->
       <div class="setup-guide">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <strong style="color:#f1f5f9; display:flex; align-items:center; gap:6px;">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="#60a5fa"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+          <strong style="color:var(--text-title); display:flex; align-items:center; gap:6px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="color:var(--primary);"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
             如何在 Zotero 桌面端一键配置使用？
           </strong>
           <button id="btn-copy-server-url" class="sm" type="button">复制服务接口地址</button>
@@ -702,11 +865,11 @@
           <div class="mockup-body">
             <div class="mockup-field highlight">
               <span>🌐 远程服务接口地址：</span>
-              <strong style="color:#93c5fd;" id="mockup-url-val">-</strong>
+              <strong style="color:var(--code-color);" id="mockup-url-val">-</strong>
             </div>
             <div class="mockup-field highlight">
               <span>🔑 接口密钥 / Token：</span>
-              <strong style="color:#6ee7b7;" id="mockup-key-val">-</strong>
+              <strong style="color:var(--key-color);" id="mockup-key-val">-</strong>
             </div>
           </div>
         </div>
@@ -716,7 +879,7 @@
     <!-- 教程帮助卡片 -->
     <div class="help-card">
       <h3>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="#60a5fa"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H7c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.04-.42 1.99-1.07 2.75z"/></svg>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="color:var(--primary);"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H7c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.04-.42 1.99-1.07 2.75z"/></svg>
         常见问题与指南
       </h3>
       <ol>
@@ -738,6 +901,19 @@
 
   <script>
     const $ = (id) => document.getElementById(id);
+
+    // 主题切换逻辑
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem("sia_theme", theme);
+      document.querySelectorAll(".theme-opt").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.setTheme === theme);
+      });
+    }
+
+    document.querySelectorAll(".theme-opt").forEach((btn) => {
+      btn.addEventListener("click", () => applyTheme(btn.dataset.setTheme));
+    });
 
     async function copyText(text) {
       if (!text) return false;
@@ -778,6 +954,10 @@
     let currentApiKey = "";
 
     async function init() {
+      // 初始化当前主题按钮状态
+      const currentTheme = localStorage.getItem("sia_theme") || "dark";
+      applyTheme(currentTheme);
+
       const serverOrigin = window.location.origin;
       $("guide-server-url").textContent = serverOrigin;
       $("mockup-url-val").textContent = serverOrigin;
