@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 from fastapi.testclient import TestClient
@@ -32,9 +33,35 @@ class MockPaperHttpClient:
             "https://arxiv.org/pdf/2401.00003.pdf": HttpResponse(
                 url="https://arxiv.org/pdf/2401.00003.pdf", status_code=200, headers={"content-type": "application/pdf"}, content=FAKE_PDF
             ),
+            # Mock Zotero API response for a valid key
+            "https://api.zotero.org/keys/current": HttpResponse(
+                url="https://api.zotero.org/keys/current",
+                status_code=200,
+                headers={"content-type": "application/json"},
+                content=json.dumps({"key": "valid_zotero_key_123", "userID": 9876543, "username": "alice_scholar"}).encode("utf-8"),
+            ),
+            # Mock Zotero public user Atom XML
+            "https://www.zotero.org/api/users/9876543": HttpResponse(
+                url="https://www.zotero.org/api/users/9876543",
+                status_code=200,
+                headers={"content-type": "application/atom+xml"},
+                content=b'<?xml version="1.0" encoding="utf-8"?><entry xmlns="http://www.w3.org/2005/Atom"><title>alice_scholar</title></entry>',
+            ),
         }
 
     async def get(self, url: str, **kwargs) -> HttpResponse:
+        extra_headers = kwargs.get("extra_headers") or {}
+        if url == "https://api.zotero.org/keys/current":
+            key_hdr = extra_headers.get("Zotero-API-Key")
+            if key_hdr in ("valid_zotero_key_123", "bob_key"):
+                return self.routes[url]
+            return HttpResponse(
+                url=url,
+                status_code=403,
+                headers={"content-type": "application/json"},
+                content=b'{"error": "Invalid key"}',
+            )
+
         return self.routes.get(
             url,
             HttpResponse(url=url, status_code=404, headers={"content-type": "text/html"}, content=b"Not Found"),
@@ -49,12 +76,17 @@ def test_admin_login_batch_keys_quota_and_no_proxy_ui(tmp_path: Path):
     app = create_app(settings=settings, http_client=MockPaperHttpClient())  # type: ignore[arg-type]
 
     with TestClient(app) as client:
-        # 1. Verify UI has no proxy fields
-        r_ui = client.get("/")
-        assert r_ui.status_code == 200
-        assert "SI Auto-Attach 服务端管理后台" in r_ui.text
-        assert "UPSTREAM_PROXY" not in r_ui.text
-        assert "EZPROXY_PREFIX" not in r_ui.text
+        # 1. Verify User UI and Admin UI have no proxy fields
+        r_user_ui = client.get("/")
+        assert r_user_ui.status_code == 200
+        assert "Zotero SI Auto-Attach 用户中心" in r_user_ui.text
+        assert "UPSTREAM_PROXY" not in r_user_ui.text
+
+        r_admin_ui = client.get("/admin")
+        assert r_admin_ui.status_code == 200
+        assert "SI Auto-Attach 服务端管理后台" in r_admin_ui.text
+        assert "UPSTREAM_PROXY" not in r_admin_ui.text
+        assert "EZPROXY_PREFIX" not in r_admin_ui.text
 
         # 2. Before setup, admin endpoints reject
         assert client.get("/api/v1/admin/keys").status_code == 401
@@ -65,7 +97,6 @@ def test_admin_login_batch_keys_quota_and_no_proxy_ui(tmp_path: Path):
         # 3. Initial admin setup
         r_setup = client.post("/api/v1/admin/setup", json={"username": "boss", "password": "pw1234"})
         assert r_setup.status_code == 200
-        token = r_setup.json()["sessionToken"]
         assert r_setup.json()["username"] == "boss"
 
         # Repeat setup blocked
@@ -81,6 +112,7 @@ def test_admin_login_batch_keys_quota_and_no_proxy_ui(tmp_path: Path):
         cfg = client.get("/api/v1/admin/config", headers=admin_hdr).json()["config"]
         assert "upstream_proxy" not in cfg
         assert "ezproxy_prefix" not in cfg
+        assert cfg["allow_registration"] is True
 
         # 4. Batch generate 3 API keys with daily limit = 2 papers/day
         r_batch = client.post(
@@ -140,6 +172,83 @@ def test_admin_login_batch_keys_quota_and_no_proxy_ui(tmp_path: Path):
     with TestClient(restarted) as client2:
         assert client2.post("/api/v1/admin/login", json={"username": "boss2", "password": "newpw5678"}).status_code == 200
         assert client2.post("/api/v1/fetch", json=p1).status_code == 401
+
+
+def test_zotero_user_registration_and_idempotency(tmp_path: Path):
+    settings = Settings(data_dir=tmp_path, api_key="", default_daily_limit=5, allow_registration=True)
+    app = create_app(settings=settings, http_client=MockPaperHttpClient())  # type: ignore[arg-type]
+
+    with TestClient(app) as client:
+        # Check public status
+        pub_st = client.get("/api/v1/public/status").json()
+        assert pub_st["ok"] is True
+        assert pub_st["allowRegistration"] is True
+        assert pub_st["defaultDailyLimit"] == 5
+        assert pub_st["totalUsers"] == 0
+
+        # 1. Reject invalid Zotero Key
+        r_invalid = client.post("/api/v1/auth/register-zotero", json={"zoteroKey": "bad_key_999"})
+        assert r_invalid.status_code == 403
+        assert "Zotero API Key 无效" in r_invalid.json()["detail"]
+
+        # 2. Register with valid Zotero Key
+        r_reg = client.post("/api/v1/auth/register-zotero", json={"zoteroKey": "valid_zotero_key_123"})
+        assert r_reg.status_code == 200
+        data = r_reg.json()
+        assert data["ok"] is True
+        assert data["isNew"] is True
+        assert data["zoteroUsername"] == "alice_scholar"
+        assert data["zoteroUserId"] == "9876543"
+        assert data["dailyLimit"] == 5
+        assert data["usageCount"] == 0
+        assert data["remaining"] == 5
+        user_api_key = data["apiKey"]
+        assert user_api_key.startswith("sia_")
+
+        # 3. Repeated registration with same Zotero account returns the SAME key (idempotent lookup)
+        r_lookup = client.post("/api/v1/auth/register-zotero", json={"zoteroKey": "valid_zotero_key_123"})
+        assert r_lookup.status_code == 200
+        assert r_lookup.json()["isNew"] is False
+        assert r_lookup.json()["apiKey"] == user_api_key
+
+        # 4. Use the assigned API key to fetch papers
+        p1 = {"doi": "10.48550/arXiv.2401.00001", "url": "https://arxiv.org/abs/2401.00001", "needFullText": True, "needSi": False}
+        r_fetch = client.post("/api/v1/fetch", json=p1, headers={"Authorization": f"Bearer {user_api_key}"})
+        assert r_fetch.status_code == 200
+
+        # Look up again: usageCount should now be 1 and remaining should be 4
+        r_lookup2 = client.post("/api/v1/auth/register-zotero", json={"zoteroKey": "valid_zotero_key_123"})
+        assert r_lookup2.json()["usageCount"] == 1
+        assert r_lookup2.json()["remaining"] == 4
+
+        # 5. Check admin status and key list: shows source='zotero'
+        r_setup = client.post("/api/v1/admin/setup", json={"username": "admin", "password": "adminpassword"})
+        admin_token = r_setup.json()["sessionToken"]
+        hdr = {"X-Admin-Token": admin_token}
+
+        keys_res = client.get("/api/v1/admin/keys", headers=hdr).json()
+        assert keys_res["summary"]["zoteroUsers"] == 1
+        zotero_entry = next(k for k in keys_res["keys"] if k["source"] == "zotero")
+        assert zotero_entry["zoteroUserId"] == "9876543"
+        assert zotero_entry["zoteroUsername"] == "alice_scholar"
+
+        # 6. Admin closes registration
+        client.post("/api/v1/admin/config", headers=hdr, json={"allow_registration": False})
+
+        # Existing user can still look up their key
+        assert client.post("/api/v1/auth/register-zotero", json={"zoteroKey": "valid_zotero_key_123"}).status_code == 200
+
+        # New user registration blocked
+        mock_http: MockPaperHttpClient = client.app.state.http_client  # type: ignore[attr-defined]
+        mock_http.routes["https://api.zotero.org/keys/current"] = HttpResponse(
+            url="https://api.zotero.org/keys/current",
+            status_code=200,
+            headers={"content-type": "application/json"},
+            content=json.dumps({"key": "bob_key", "userID": 55555, "username": "bob"}).encode("utf-8"),
+        )
+        r_blocked = client.post("/api/v1/auth/register-zotero", json={"zoteroKey": "bob_key"})
+        assert r_blocked.status_code == 403
+        assert "关闭新用户注册" in r_blocked.json()["detail"]
 
 
 def test_admin_custom_cache_dir_hot_swap_and_persistence(tmp_path: Path):

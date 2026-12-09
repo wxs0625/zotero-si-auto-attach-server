@@ -54,6 +54,24 @@ python run.py
 
 ---
 
+## 📱 普通用户中心（Zotero 账户验证注册 / 查询 API Key）
+
+普通用户在浏览器直接访问：
+
+- `http://<你的服务器IP>:8010/`（或 `/register`）
+
+1. **Zotero 账户验证注册**：
+   - 用户输入自己的 **Zotero API Key**（在 [zotero.org/settings/keys](https://www.zotero.org/settings/keys/new) 免费创建，保持只读即可，安全透明）；
+   - 也支持公开了个人资料的用户直接输入 **Zotero User ID**；
+   - 服务端直接请求 Zotero 官方 API（`api.zotero.org`）核验身份并提取用户的真实用户名与 User ID。
+2. **自动分配 API Key 与每日配额**：
+   - 验证通过后自动为该 Zotero 账户创建专属 API Key（`sia_...`）并分配每日下载配额（默认 20 篇/天）；
+   - 若该账户此前已注册过，系统会自动找回已有 Key 并展示今日下载进度与剩余额度。
+3. **极简客户端配置**：
+   - 页面提供「一键复制 API Key」与「一键复制服务地址」按钮，附带 Zotero 桌面端 3 步配置指引。
+
+---
+
 ## 🖥️ Web 管理后台使用指南
 
 服务启动后，在浏览器打开：
@@ -100,6 +118,8 @@ python run.py
 | `ALLOW_WORD_SI` | `true` | 无 PDF 时是否允许返回 `.docx`/`.doc`（客户端会自动转 PDF） |
 | `EXCLUDE_NON_SI` | `true` | 是否过滤审稿报告/视频/数据包等非支撑材料文件 |
 | `MAX_SI_FILES` | `3` | 单篇文献最多返回的支撑文件数量 |
+| `ALLOW_REGISTRATION` | `true` | 是否开放普通用户通过 Zotero 自助注册 |
+| `DEFAULT_DAILY_LIMIT` | `20` | 新注册用户默认每日下载限额（篇/天） |
 
 ---
 

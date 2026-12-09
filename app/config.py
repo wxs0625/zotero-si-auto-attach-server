@@ -19,6 +19,8 @@ EDITABLE_FIELDS = (
     "max_si_files",
     "cache_dir",
     "cache_ttl_hours",
+    "allow_registration",
+    "default_daily_limit",
 )
 
 
@@ -39,6 +41,7 @@ class Settings(BaseSettings):
     admin_username: str = ""
     admin_password: str = ""
     timezone: str = "Asia/Shanghai"
+    allow_registration: bool = True
     default_daily_limit: int = 20
 
     response_mode: Literal["url", "base64"] = "url"

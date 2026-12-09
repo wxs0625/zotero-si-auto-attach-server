@@ -18,8 +18,10 @@ from app.config import (
 )
 from app.http_client import HttpClient
 from app.key_store import AdminAuthStore, ApiKeyStore
+from app.zotero_auth import verify_zotero_account
 
 ADMIN_HTML_PATH = Path(__file__).resolve().parent / "web" / "admin.html"
+USER_HTML_PATH = Path(__file__).resolve().parent / "web" / "user.html"
 
 router = APIRouter(tags=["admin"])
 
@@ -52,6 +54,11 @@ class KeyUpdateRequest(BaseModel):
     enabled: Optional[bool] = None
 
 
+class ZoteroRegisterRequest(BaseModel):
+    zoteroKey: Optional[str] = Field(default="", max_length=128)
+    zoteroUserId: Optional[str] = Field(default="", max_length=64)
+
+
 class AdminConfigUpdate(BaseModel):
     response_mode: Optional[Literal["url", "base64"]] = None
     unpaywall_email: Optional[str] = None
@@ -62,6 +69,8 @@ class AdminConfigUpdate(BaseModel):
     max_si_files: Optional[int] = Field(default=None, ge=1, le=20)
     cache_dir: Optional[str] = None
     cache_ttl_hours: Optional[int] = Field(default=None, ge=0, le=87600)
+    allow_registration: Optional[bool] = None
+    default_daily_limit: Optional[int] = Field(default=None, ge=0, le=100000)
 
 
 def _is_container_path_mounted(resolved_str: str) -> bool:
@@ -89,10 +98,97 @@ def _set_session_cookie(response: Response, token: str) -> None:
 
 
 @router.get("/", response_class=HTMLResponse, include_in_schema=False)
+@router.get("/register", response_class=HTMLResponse, include_in_schema=False)
+async def user_portal_page() -> HTMLResponse:
+    html = USER_HTML_PATH.read_text(encoding="utf-8")
+    return HTMLResponse(content=html)
+
+
 @router.get("/admin", response_class=HTMLResponse, include_in_schema=False)
 async def admin_page() -> HTMLResponse:
     html = ADMIN_HTML_PATH.read_text(encoding="utf-8")
     return HTMLResponse(content=html)
+
+
+@router.get("/api/v1/public/status")
+async def public_status(request: Request) -> dict:
+    settings: Settings = request.app.state.settings
+    key_store: ApiKeyStore = request.app.state.key_store
+    summary = key_store.get_summary()
+    return {
+        "ok": True,
+        "version": __version__,
+        "allowRegistration": settings.allow_registration,
+        "defaultDailyLimit": settings.default_daily_limit,
+        "totalUsers": summary.get("zoteroUsers", 0),
+        "timezone": settings.timezone,
+    }
+
+
+@router.post("/api/v1/auth/register-zotero")
+async def register_zotero_account(payload: ZoteroRegisterRequest, request: Request) -> dict:
+    settings: Settings = request.app.state.settings
+    key_store: ApiKeyStore = request.app.state.key_store
+    http_client: HttpClient = request.app.state.http_client
+
+    key_input = (payload.zoteroKey or "").strip()
+    id_input = (payload.zoteroUserId or "").strip()
+
+    if not key_input and not id_input:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="请输入有效的 Zotero API Key 或 Zotero User ID",
+        )
+
+    verify_res = await verify_zotero_account(
+        key=key_input or None,
+        user_id=id_input or None,
+        http_client=http_client,
+    )
+    if not verify_res.get("ok"):
+        raise HTTPException(
+            status_code=verify_res.get("status", 400),
+            detail=verify_res.get("error", "Zotero 账号核验失败"),
+        )
+
+    user_id = str(verify_res["userId"])
+    username = str(verify_res.get("username") or f"user_{user_id}")
+
+    existing = key_store.find_by_zotero_user_id(user_id)
+    if existing:
+        entry = existing
+        is_new = False
+    else:
+        if not settings.allow_registration:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="当前管理员已关闭新用户注册，请联系管理员",
+            )
+        entry, is_new = key_store.register_or_get_zotero_user(
+            user_id=user_id,
+            username=username,
+            default_daily_limit=settings.default_daily_limit,
+        )
+
+    remaining = max(0, entry.daily_limit - entry.usage_count) if entry.daily_limit > 0 else 999999
+    msg = (
+        f"注册成功！已为 Zotero 账户 {username} 分配专属 API Key"
+        if is_new
+        else f"欢迎回来！已找到 Zotero 账户 {username} 的专属 API Key"
+    )
+
+    return {
+        "ok": True,
+        "isNew": is_new,
+        "zoteroUsername": username,
+        "zoteroUserId": user_id,
+        "apiKey": entry.key,
+        "dailyLimit": entry.daily_limit,
+        "usageCount": entry.usage_count,
+        "remaining": remaining,
+        "enabled": entry.enabled,
+        "message": msg,
+    }
 
 
 @router.get("/api/v1/admin/status")

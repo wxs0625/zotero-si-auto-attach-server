@@ -166,6 +166,9 @@ class ApiKeyEntry:
     usage_date: str = ""
     usage_count: int = 0
     usage_papers: list[str] = field(default_factory=list)
+    zotero_user_id: str = ""
+    zotero_username: str = ""
+    source: str = "manual"
 
 
 class ApiKeyStore:
@@ -197,6 +200,9 @@ class ApiKeyStore:
                                 usage_date=str(item.get("usage_date") or ""),
                                 usage_count=max(0, int(item.get("usage_count", 0))),
                                 usage_papers=list(item.get("usage_papers") or []),
+                                zotero_user_id=str(item.get("zotero_user_id") or ""),
+                                zotero_username=str(item.get("zotero_username") or ""),
+                                source=str(item.get("source") or ("zotero" if item.get("zotero_user_id") else "manual")),
                             )
                         )
                 self._entries = loaded
@@ -245,6 +251,9 @@ class ApiKeyStore:
                         "createdAt": e.created_at,
                         "usageDate": e.usage_date,
                         "usageCount": e.usage_count,
+                        "zoteroUserId": e.zotero_user_id,
+                        "zoteroUsername": e.zotero_username,
+                        "source": e.source,
                     }
                 )
             if changed:
@@ -267,8 +276,59 @@ class ApiKeyStore:
                         usage_date=e.usage_date,
                         usage_count=e.usage_count,
                         usage_papers=list(e.usage_papers),
+                        zotero_user_id=e.zotero_user_id,
+                        zotero_username=e.zotero_username,
+                        source=e.source,
                     )
         return None
+
+    def find_by_zotero_user_id(self, user_id: str) -> Optional[ApiKeyEntry]:
+        if not user_id:
+            return None
+        clean_id = str(user_id).strip()
+        with self._lock:
+            for e in self._entries:
+                if e.zotero_user_id and e.zotero_user_id == clean_id:
+                    self._rollover_if_needed(e)
+                    return e
+        return None
+
+    def register_or_get_zotero_user(
+        self,
+        user_id: str,
+        username: str,
+        default_daily_limit: int = 20,
+    ) -> tuple[ApiKeyEntry, bool]:
+        clean_id = str(user_id).strip()
+        clean_username = str(username or clean_id).strip()
+        with self._lock:
+            for e in self._entries:
+                if e.zotero_user_id and e.zotero_user_id == clean_id:
+                    self._rollover_if_needed(e)
+                    if clean_username and e.zotero_username != clean_username:
+                        e.zotero_username = clean_username
+                        e.name = f"zotero-{clean_username}"
+                    self._save_locked()
+                    return e, False
+
+            # Create new entry
+            entry = ApiKeyEntry(
+                id=uuid.uuid4().hex[:12],
+                key=f"sia_{secrets.token_hex(16)}",
+                name=f"zotero-{clean_username}",
+                daily_limit=max(0, int(default_daily_limit)),
+                enabled=True,
+                created_at=_now_iso(self.tz_name),
+                usage_date=_today_str(self.tz_name),
+                usage_count=0,
+                usage_papers=[],
+                zotero_user_id=clean_id,
+                zotero_username=clean_username,
+                source="zotero",
+            )
+            self._entries.insert(0, entry)
+            self._save_locked()
+            return entry, True
 
     def batch_create(self, count: int, daily_limit: int, prefix: str = "user") -> list[dict]:
         safe_count = max(1, min(100, int(count)))
@@ -408,8 +468,12 @@ class ApiKeyStore:
                 today_downloads += e.usage_count
             if changed:
                 self._save_locked()
+            zotero_count = sum(1 for e in self._entries if e.source == "zotero")
+            manual_count = sum(1 for e in self._entries if e.source != "zotero")
             return {
                 "totalKeys": len(self._entries),
                 "activeKeys": active,
+                "zoteroUsers": zotero_count,
+                "manualKeys": manual_count,
                 "todayDownloads": today_downloads,
             }

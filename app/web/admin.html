@@ -291,6 +291,7 @@
         <p>管理管理员登录账号、批量分发 API Key 及每个 API 每日论文下载配额。</p>
       </div>
       <div class="badges">
+        <a class="link-btn" href="/" title="前往普通用户注册中心" style="text-decoration:none; padding:5px 10px; border-radius:999px;">用户注册中心 ↗</a>
         <span id="badge-version" class="badge"><span class="dot"></span>版本加载中...</span>
         <span id="badge-auth" class="badge warn"><span class="dot"></span>状态加载中...</span>
         <button id="btn-logout" type="button" class="sm hidden">退出登录</button>
@@ -349,9 +350,11 @@
         <div class="row-between">
           <div class="stats-row">
             <span>API 总数：<strong id="stat-total-keys">0</strong></span>
+            <span>Zotero 注册用户：<strong id="stat-zotero-users">0</strong></span>
+            <span>管理员生成：<strong id="stat-manual-keys">0</strong></span>
             <span>启用中：<strong id="stat-active-keys">0</strong></span>
             <span>今日累计下载：<strong id="stat-today-dl">0</strong> 篇</span>
-            <span>配额重置时区：<strong id="stat-tz">Asia/Shanghai</strong></span>
+            <span>重置时区：<strong id="stat-tz">Asia/Shanghai</strong></span>
           </div>
         </div>
       </div>
@@ -453,6 +456,11 @@
             <input id="cache_ttl_hours" type="number" min="0" max="87600" value="168" />
           </div>
           <div class="field">
+            <label for="default_daily_limit">新注册用户默认每日下载限额（篇/天）</label>
+            <input id="default_daily_limit" type="number" min="0" max="100000" value="20" />
+            <div class="hint">新用户通过 Zotero 账户自助注册时默认获得的每日论文配额（0 为不限）。</div>
+          </div>
+          <div class="field">
             <label for="cache_dir">缓存文献保存路径 (CACHE_DIR)</label>
             <input id="cache_dir" type="text" placeholder="留空使用默认路径 (/app/data/cache)" />
             <div class="hint">Docker 部署时：<code>/app/data</code> 对应宿主机 <code>./data</code>；<code>/app/cache</code> 对应 <code>.env</code> 中 <code>HOST_CACHE_DIR</code> 指定的宿主机目录（默认 <code>./scipaper</code>）。非 Docker 运行时可直接填本机绝对路径。</div>
@@ -460,6 +468,10 @@
         </div>
 
         <div class="checks">
+          <label class="check-item">
+            <input id="allow_registration" type="checkbox" checked />
+            <span style="font-weight:600; color:#6ee7b7;">开放普通用户通过 Zotero 自助注册</span>
+          </label>
           <label class="check-item">
             <input id="use_curl_cffi" type="checkbox" />
             <span>启用 Chrome TLS 指纹模拟 (curl_cffi)</span>
@@ -622,6 +634,8 @@
     function updateSummary(summary) {
       if (!summary) return;
       $("stat-total-keys").textContent = String(summary.totalKeys || 0);
+      $("stat-zotero-users").textContent = String(summary.zoteroUsers || 0);
+      $("stat-manual-keys").textContent = String(summary.manualKeys || 0);
       $("stat-active-keys").textContent = String(summary.activeKeys || 0);
       $("stat-today-dl").textContent = String(summary.todayDownloads || 0);
     }
@@ -649,7 +663,17 @@
           : `<span class="badge off"><span class="dot"></span>停用</span>`;
         return `
           <tr data-id="${escapeHtml(k.id)}">
-            <td><strong>${escapeHtml(k.name)}</strong></td>
+            <td>
+              <div style="display:flex; flex-direction:column; gap:3px;">
+                <div style="display:flex; align-items:center; gap:6px;">
+                  ${k.source === 'zotero'
+                    ? `<span class="badge ok" style="padding:1px 6px; font-size:11px;">Zotero 注册</span>`
+                    : `<span class="badge" style="padding:1px 6px; font-size:11px; background:#334155;">管理员生成</span>`}
+                  <strong>${escapeHtml(k.zoteroUsername || k.name)}</strong>
+                </div>
+                ${k.zoteroUserId ? `<span style="font-size:11.5px; color:var(--muted);">Zotero ID: ${escapeHtml(k.zoteroUserId)}</span>` : ''}
+              </div>
+            </td>
             <td>
               <div class="actions-line">
                 <code>${escapeHtml(shown)}</code>
@@ -702,6 +726,8 @@
       $("max_si_files").value = cfg.max_si_files ?? 3;
       $("cache_ttl_hours").value = cfg.cache_ttl_hours ?? 168;
       $("cache_dir").value = cfg.cache_dir || "";
+      $("default_daily_limit").value = cfg.default_daily_limit ?? 20;
+      $("allow_registration").checked = cfg.allow_registration !== false;
       $("use_curl_cffi").checked = Boolean(cfg.use_curl_cffi);
       $("allow_word_si").checked = Boolean(cfg.allow_word_si);
       $("exclude_non_si").checked = Boolean(cfg.exclude_non_si);
@@ -914,6 +940,8 @@
         max_si_files: parseInt($("max_si_files").value, 10) || 3,
         cache_dir: $("cache_dir").value.trim(),
         cache_ttl_hours: Math.max(0, parseInt($("cache_ttl_hours").value, 10) || 0),
+        default_daily_limit: Math.max(0, parseInt($("default_daily_limit").value, 10) || 0),
+        allow_registration: $("allow_registration").checked,
         use_curl_cffi: $("use_curl_cffi").checked,
         allow_word_si: $("allow_word_si").checked,
         exclude_non_si: $("exclude_non_si").checked,
