@@ -119,7 +119,7 @@ python run.py
 | `EXCLUDE_NON_SI` | `true` | 是否过滤审稿报告/视频/数据包等非支撑材料文件 |
 | `MAX_SI_FILES` | `3` | 单篇文献最多返回的支撑文件数量 |
 | `ALLOW_REGISTRATION` | `true` | 是否开放普通用户通过 Zotero 自助注册 |
-| `DEFAULT_DAILY_LIMIT` | `20` | 新注册用户默认每日下载限额（篇/天） |
+| `DEFAULT_DAILY_LIMIT` | `10` | 新注册用户默认每日下载限额（篇/天） |
 
 ---
 

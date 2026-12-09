@@ -160,7 +160,7 @@ class ApiKeyEntry:
     id: str
     key: str
     name: str
-    daily_limit: int = 20
+    daily_limit: int = 10
     enabled: bool = True
     created_at: str = ""
     usage_date: str = ""
@@ -297,7 +297,7 @@ class ApiKeyStore:
         self,
         user_id: str,
         username: str,
-        default_daily_limit: int = 20,
+        default_daily_limit: int = 10,
     ) -> tuple[ApiKeyEntry, bool]:
         clean_id = str(user_id).strip()
         clean_username = str(username or clean_id).strip()

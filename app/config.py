@@ -42,7 +42,7 @@ class Settings(BaseSettings):
     admin_password: str = ""
     timezone: str = "Asia/Shanghai"
     allow_registration: bool = True
-    default_daily_limit: int = 20
+    default_daily_limit: int = 10
 
     response_mode: Literal["url", "base64"] = "url"
 

@@ -729,7 +729,7 @@
           </div>
           <div class="field">
             <label for="batch-limit">每个 API 每天可下载论文数</label>
-            <input id="batch-limit" type="number" min="0" max="100000" value="20" />
+            <input id="batch-limit" type="number" min="0" max="100000" value="10" />
           </div>
           <div class="field">
             <label for="batch-prefix">备注名称前缀</label>
@@ -821,7 +821,7 @@
           </div>
           <div class="field">
             <label for="default_daily_limit">新注册用户默认每日下载限额（篇/天）</label>
-            <input id="default_daily_limit" type="number" min="0" max="100000" value="20" />
+            <input id="default_daily_limit" type="number" min="0" max="100000" value="10" />
             <div class="hint">新用户通过 Zotero 账户自助注册时默认分配的每日下载额度（0 为不限）。</div>
           </div>
           <div class="field">
@@ -1156,7 +1156,7 @@
       $("max_si_files").value = cfg.max_si_files ?? 3;
       $("cache_ttl_hours").value = cfg.cache_ttl_hours ?? 168;
       $("cache_dir").value = cfg.cache_dir || "";
-      $("default_daily_limit").value = cfg.default_daily_limit ?? 20;
+      $("default_daily_limit").value = cfg.default_daily_limit ?? 10;
       $("allow_registration").checked = cfg.allow_registration !== false;
       $("use_curl_cffi").checked = Boolean(cfg.use_curl_cffi);
       $("allow_word_si").checked = Boolean(cfg.allow_word_si);

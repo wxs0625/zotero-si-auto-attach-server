@@ -44,7 +44,7 @@ class AdminAccountUpdateRequest(BaseModel):
 
 class BatchKeysCreateRequest(BaseModel):
     count: int = Field(default=5, ge=1, le=100)
-    dailyLimit: int = Field(default=20, ge=0, le=100000)
+    dailyLimit: int = Field(default=10, ge=0, le=100000)
     prefix: str = Field(default="user", max_length=32)
 
 
