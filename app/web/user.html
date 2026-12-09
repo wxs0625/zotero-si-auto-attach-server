@@ -725,7 +725,7 @@
         <div class="step-num">1</div>
         <div class="step-text">
           <div class="s-title">获取 Zotero 密钥</div>
-          <div class="s-desc">官方生成只读 Key（免费 30 秒）</div>
+          <div class="s-desc">官方免费创建（仅需 30 秒）</div>
         </div>
       </div>
       <div class="step-item">
@@ -972,7 +972,8 @@
             badge.innerHTML = `<span class="dot"></span>新注册已关闭（已注册用户仍可找回 Key）`;
           } else {
             badge.className = "badge ok";
-            badge.innerHTML = `<span class="dot"></span>开放注册（每日限额 ${st.defaultDailyLimit} 篇）`;
+            const limitText = st.defaultDailyLimit === 0 ? "不限额度" : `每日限额 ${st.defaultDailyLimit} 篇`;
+            badge.innerHTML = `<span class="dot"></span>开放注册（${limitText}）`;
           }
         }
       } catch (_) {}
