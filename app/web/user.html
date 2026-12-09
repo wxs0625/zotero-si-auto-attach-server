@@ -6,62 +6,86 @@
   <title>Zotero SI Auto-Attach 用户中心与注册</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-border: #334155;
-      --text: #f1f5f9;
+      --bg: #0b1120;
+      --card: rgba(30, 41, 59, 0.72);
+      --card-border: rgba(255, 255, 255, 0.09);
+      --card-hover: rgba(51, 65, 85, 0.55);
+      --text: #f8fafc;
       --muted: #94a3b8;
       --primary: #3b82f6;
       --primary-hover: #2563eb;
-      --zotero-red: #e11d48;
+      --primary-glow: rgba(59, 130, 246, 0.22);
+      --zotero-red: #cc292b;
       --success: #10b981;
+      --success-glow: rgba(16, 185, 129, 0.22);
       --warn: #f59e0b;
       --danger: #ef4444;
-      --input-bg: #0f172a;
-      --radius: 12px;
+      --input-bg: rgba(15, 23, 42, 0.85);
+      --radius: 14px;
+      --radius-sm: 8px;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
-      background: radial-gradient(circle at top right, #1e293b 0%, var(--bg) 55%);
+      background: radial-gradient(circle at 85% 15%, #1e293b 0%, var(--bg) 60%);
       color: var(--text);
       min-height: 100vh;
-      padding: 32px 16px 64px;
-      line-height: 1.5;
+      padding: 36px 18px 72px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
     }
     .container {
-      max-width: 760px;
+      max-width: 820px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 22px;
     }
+
+    /* 顶部导航 */
     .header {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 6px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
       gap: 12px;
     }
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #cc292b 0%, #ef4444 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(204, 41, 43, 0.35);
+      flex-shrink: 0;
+    }
+    .brand-icon svg { width: 24px; height: 24px; fill: #fff; }
     .title-wrap h1 {
       margin: 0;
-      font-size: 24px;
+      font-size: 22px;
       font-weight: 700;
       letter-spacing: -0.01em;
-      display: flex;
-      align-items: center;
-      gap: 10px;
+      color: #fff;
     }
     .title-wrap p {
-      margin: 6px 0 0;
+      margin: 4px 0 0;
       color: var(--muted);
-      font-size: 13.5px;
+      font-size: 13px;
     }
-    .header-links {
+    .nav-actions {
       display: flex;
       align-items: center;
       gap: 10px;
+      flex-wrap: wrap;
     }
     .badge {
       display: inline-flex;
@@ -71,50 +95,142 @@
       border-radius: 999px;
       font-size: 12px;
       font-weight: 600;
-      background: rgba(51, 65, 85, 0.7);
+      background: rgba(30, 41, 59, 0.8);
       border: 1px solid var(--card-border);
+      backdrop-filter: blur(8px);
     }
-    .badge.ok { color: #6ee7b7; border-color: rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.12); }
-    .badge.warn { color: #fcd34d; border-color: rgba(245, 158, 11, 0.4); background: rgba(245, 158, 11, 0.12); }
+    .badge.ok { color: #6ee7b7; border-color: rgba(16, 185, 129, 0.35); background: rgba(16, 185, 129, 0.1); }
+    .badge.warn { color: #fcd34d; border-color: rgba(245, 158, 11, 0.35); background: rgba(245, 158, 11, 0.1); }
     .dot {
       width: 7px;
       height: 7px;
       border-radius: 50%;
       background: currentColor;
     }
+    .badge.ok .dot { box-shadow: 0 0 8px #10b981; }
+
+    a.link-btn {
+      text-decoration: none;
+      color: #cbd5e1;
+      border: 1px solid var(--card-border);
+      background: rgba(30, 41, 59, 0.6);
+      padding: 6px 13px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      transition: all 0.18s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    a.link-btn:hover {
+      color: #fff;
+      background: #334155;
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    /* 3 步导航指示条 */
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 4px;
+    }
+    .step-item {
+      background: rgba(30, 41, 59, 0.45);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.2s;
+    }
+    .step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: rgba(59, 130, 246, 0.15);
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      color: #93c5fd;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .step-text .s-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+    .step-text .s-desc {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    /* 卡片通用 */
     .card {
       background: var(--card);
       border: 1px solid var(--card-border);
       border-radius: var(--radius);
       padding: 24px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(14px);
     }
     .card h2 {
       margin: 0 0 6px;
       font-size: 17px;
       font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
     .card-desc {
-      margin: 0 0 16px;
+      margin: 0 0 18px;
       font-size: 13px;
       color: var(--muted);
     }
-    .field {
-      margin-bottom: 16px;
+
+    /* 规则保护条 */
+    .rule-banner {
+      background: linear-gradient(90deg, rgba(59, 130, 246, 0.1) 0%, rgba(30, 41, 59, 0.4) 100%);
+      border: 1px solid rgba(59, 130, 246, 0.32);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      font-size: 12.5px;
+      color: #bfdbfe;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      line-height: 1.5;
     }
+    .rule-banner svg {
+      width: 18px;
+      height: 18px;
+      fill: #60a5fa;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    /* 表单控件 */
+    .field { margin-bottom: 16px; }
     .field:last-child { margin-bottom: 0; }
     .field label {
       display: block;
       font-size: 13.5px;
       font-weight: 600;
-      margin-bottom: 6px;
-      color: #e2e8f0;
+      margin-bottom: 7px;
+      color: #f1f5f9;
     }
     .hint {
       font-size: 12px;
       color: var(--muted);
-      margin-top: 6px;
-      line-height: 1.4;
+      margin-top: 7px;
+      line-height: 1.5;
     }
     .input-row {
       display: flex;
@@ -124,110 +240,114 @@
     input[type="text"],
     input[type="password"] {
       width: 100%;
-      padding: 11px 13px;
-      border-radius: 8px;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
       border: 1px solid var(--card-border);
       background: var(--input-bg);
       color: var(--text);
       font-size: 14px;
       outline: none;
-      transition: border-color 0.15s;
+      transition: all 0.2s;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
     .input-row input {
       flex: 1;
-      min-width: 240px;
+      min-width: 260px;
     }
     input:focus {
       border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-glow);
     }
     button {
       border: 1px solid var(--card-border);
       background: #334155;
       color: var(--text);
       padding: 10px 16px;
-      border-radius: 8px;
+      border-radius: var(--radius-sm);
       font-size: 13.5px;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+      transition: all 0.18s;
       white-space: nowrap;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 7px;
     }
-    button:hover { background: #475569; }
+    button:hover {
+      background: #475569;
+      border-color: rgba(255, 255, 255, 0.16);
+    }
     button:disabled { opacity: 0.55; cursor: not-allowed; }
     button.primary {
-      background: var(--primary);
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
       border-color: var(--primary);
       color: #fff;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
     }
-    button.primary:hover { background: var(--primary-hover); }
+    button.primary:hover {
+      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.5);
+      transform: translateY(-1px);
+    }
     button.sm {
       padding: 6px 12px;
       font-size: 12.5px;
       border-radius: 6px;
     }
-    a.link-btn {
-      text-decoration: none;
-      color: var(--muted);
-      border: 1px solid var(--card-border);
-      background: rgba(51, 65, 85, 0.5);
-      padding: 6px 12px;
-      border-radius: 8px;
-      font-size: 12.5px;
-      font-weight: 600;
-      transition: color 0.15s, background 0.15s;
-    }
-    a.link-btn:hover {
-      color: #fff;
-      background: #334155;
-    }
+
+    /* 提示消息 */
     .toast {
-      padding: 12px 16px;
-      border-radius: 8px;
+      padding: 12px 18px;
+      border-radius: var(--radius-sm);
       font-size: 13.5px;
       display: none;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(10px);
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
     }
     .toast.show { display: block; }
-    .toast.ok { background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.45); color: #6ee7b7; }
-    .toast.err { background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.45); color: #fca5a5; }
+    .toast.ok { background: rgba(16, 185, 129, 0.18); border: 1px solid rgba(16, 185, 129, 0.5); color: #6ee7b7; }
+    .toast.err { background: rgba(239, 68, 68, 0.18); border: 1px solid rgba(239, 68, 68, 0.5); color: #fca5a5; }
     .hidden { display: none !important; }
 
-    /* 结果展示卡片 */
+    /* 注册结果展示面板 */
     .result-card {
-      background: linear-gradient(135deg, rgba(30, 41, 59, 0.95) 0%, rgba(15, 23, 42, 0.95) 100%);
-      border: 1px solid rgba(16, 185, 129, 0.4);
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.9) 0%, rgba(15, 23, 42, 0.95) 100%);
+      border: 1px solid rgba(16, 185, 129, 0.45);
       border-radius: var(--radius);
-      padding: 24px;
-      box-shadow: 0 14px 34px rgba(16, 185, 129, 0.08);
+      padding: 26px;
+      box-shadow: 0 14px 40px rgba(16, 185, 129, 0.12);
+      animation: fadeIn 0.3s ease-out;
     }
     .user-info-row {
       display: flex;
       align-items: center;
-      gap: 12px;
-      margin-bottom: 16px;
+      gap: 14px;
+      margin-bottom: 18px;
       flex-wrap: wrap;
     }
     .user-avatar {
-      width: 42px;
-      height: 42px;
+      width: 48px;
+      height: 48px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #cc292b 0%, #e11d48 100%);
+      background: linear-gradient(135deg, #cc292b 0%, #f43f5e 100%);
       display: flex;
       align-items: center;
       justify-content: center;
       font-weight: 700;
-      font-size: 18px;
+      font-size: 20px;
       color: #fff;
+      box-shadow: 0 6px 16px rgba(244, 63, 94, 0.35);
     }
     .key-box {
       background: #090e17;
       border: 1px solid rgba(51, 65, 85, 0.9);
       border-radius: 10px;
-      padding: 14px;
+      padding: 16px;
       margin: 16px 0;
       display: flex;
       flex-direction: column;
@@ -235,48 +355,71 @@
     }
     .key-display {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 15px;
-      font-weight: 600;
+      font-size: 15.5px;
+      font-weight: 700;
       color: #6ee7b7;
       word-break: break-all;
+      letter-spacing: 0.02em;
     }
+
+    /* 配额与用量卡片 */
     .quota-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      grid-template-columns: repeat(3, 1fr);
       gap: 12px;
-      margin: 16px 0;
+      margin: 16px 0 20px;
     }
     .quota-item {
-      background: rgba(15, 23, 42, 0.6);
+      background: rgba(15, 23, 42, 0.7);
       border: 1px solid var(--card-border);
-      border-radius: 8px;
-      padding: 10px 14px;
+      border-radius: 10px;
+      padding: 12px 14px;
+      text-align: center;
     }
     .quota-item .q-label {
       font-size: 12px;
       color: var(--muted);
-      margin-bottom: 4px;
+      margin-bottom: 5px;
     }
     .quota-item .q-val {
-      font-size: 18px;
+      font-size: 20px;
       font-weight: 700;
       color: var(--text);
     }
+    .progress-bar-bg {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(51, 65, 85, 0.6);
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #3b82f6 0%, #10b981 100%);
+      border-radius: 999px;
+      width: 0%;
+      transition: width 0.4s ease;
+    }
+
+    /* 客户端配置模拟器交互图 */
     .setup-guide {
-      background: rgba(15, 23, 42, 0.7);
-      border: 1px dashed var(--card-border);
-      border-radius: 10px;
-      padding: 16px;
-      margin-top: 16px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px dashed rgba(59, 130, 246, 0.4);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-top: 18px;
       font-size: 13px;
     }
     .setup-guide ol {
-      margin: 8px 0 0;
+      margin: 10px 0 0;
       padding-left: 20px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
+      color: #e2e8f0;
     }
+    .setup-guide ol li { line-height: 1.6; }
     code {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       background: rgba(51, 65, 85, 0.7);
@@ -285,39 +428,156 @@
       font-size: 12.5px;
       color: #93c5fd;
     }
+
+    /* Zotero 首选项视觉模拟器 */
+    .zotero-window-mockup {
+      margin-top: 14px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4);
+    }
+    .mockup-header {
+      background: #0f172a;
+      padding: 7px 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--muted);
+      border-bottom: 1px solid #334155;
+    }
+    .mockup-dot { width: 9px; height: 9px; border-radius: 50%; background: #475569; }
+    .mockup-body {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .mockup-field {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 10px;
+      background: rgba(15, 23, 42, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 6px;
+    }
+    .mockup-field.highlight {
+      border-color: rgba(239, 68, 68, 0.6);
+      background: rgba(225, 29, 72, 0.08);
+    }
+
+    /* 帮助教程卡片 */
     .help-card {
-      background: rgba(30, 41, 59, 0.6);
+      background: rgba(30, 41, 59, 0.5);
       border: 1px solid var(--card-border);
       border-radius: var(--radius);
-      padding: 20px;
+      padding: 22px;
       font-size: 13.5px;
+    }
+    .help-card h3 {
+      margin: 0 0 10px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #f1f5f9;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
     .help-card ol {
       margin: 8px 0 0;
       padding-left: 20px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 7px;
       color: #cbd5e1;
     }
     .help-card a {
       color: #60a5fa;
       text-decoration: underline;
     }
+
+    /* 常见问题折叠面板 */
+    .faq-item {
+      border-top: 1px solid rgba(51, 65, 85, 0.5);
+      padding-top: 12px;
+      margin-top: 12px;
+    }
+    .faq-q {
+      font-weight: 600;
+      color: #f1f5f9;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+    .faq-a {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 6px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 640px) {
+      .stepper { grid-template-columns: 1fr; }
+      .quota-grid { grid-template-columns: 1fr; }
+      .header { flex-direction: column; align-items: flex-start; }
+      .input-row { flex-direction: column; }
+      .input-row input { min-width: 100%; }
+    }
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="header">
-      <div class="title-wrap">
-        <h1>
-          <span>Zotero SI Auto-Attach</span>
-        </h1>
-        <p>通过 Zotero 账户信息快速验证注册，免费领取文献与支撑材料 (SI) 自动抓取的专属 API Key</p>
+    <!-- 顶部导航 -->
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon" title="Zotero SI Auto-Attach">
+          <svg viewBox="0 0 24 24">
+            <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/>
+          </svg>
+        </div>
+        <div class="title-wrap">
+          <h1>Zotero SI Auto-Attach 用户中心</h1>
+          <p>调用 Zotero 官方账户信息极速验证，免费领取文献与支撑材料 (SI) 自动抓取专属 API Key</p>
+        </div>
       </div>
-      <div class="header-links">
+      <div class="nav-actions">
         <span id="badge-reg-status" class="badge ok"><span class="dot"></span>开放注册中</span>
-        <a class="link-btn" href="/admin" title="服务端管理员后台入口">管理员后台 →</a>
+        <a class="link-btn" href="/admin" title="服务端管理员后台入口">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>
+          管理员后台 →
+        </a>
+      </div>
+    </header>
+
+    <!-- 3 步开箱引导指示条 -->
+    <div class="stepper">
+      <div class="step-item">
+        <div class="step-num">1</div>
+        <div class="step-text">
+          <div class="s-title">获取 Zotero 密钥</div>
+          <div class="s-desc">官方生成只读 Key（免费 30 秒）</div>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">2</div>
+        <div class="step-text">
+          <div class="s-title">核验分配服务 Key</div>
+          <div class="s-desc">唯一绑定 1 个专属 API 密钥</div>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">3</div>
+        <div class="step-text">
+          <div class="s-title">填入 Zotero 畅享</div>
+          <div class="s-desc">校外一键自动兜底抓取正文+SI</div>
+        </div>
       </div>
     </div>
 
@@ -325,35 +585,39 @@
 
     <!-- 注册 / 找回 API Key 面板 -->
     <div id="reg-card" class="card">
-      <h2>🔑 验证 Zotero 账户并获取 API Key</h2>
-      <p class="card-desc">系统将调用 Zotero 官方 API（<code>api.zotero.org</code>）核验您的账户并绑定生成专属 API Key。</p>
-      <div style="background:rgba(59, 130, 246, 0.08); border:1px solid rgba(59, 130, 246, 0.3); border-radius:8px; padding:10px 14px; margin-bottom:16px; font-size:12.5px; color:#93c5fd;">
-        🛡️ <strong>一账户一 Key 原则</strong>：每个 Zotero 账户（以官方 User ID 为准）<strong>终身唯一对应 1 个专属 API Key</strong>。重复验证将自动找回已绑定的 API Key 与今日配额进度，无法重复获取多个 Key。
+      <h2>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style="color:var(--primary);"><path d="M12.65 10C11.83 7.67 9.61 6 7 6c-3.31 0-6 2.69-6 6s2.69 6 6 6c2.61 0 4.83-1.67 5.65-4H17v4h4v-4h2v-4H12.65zM7 14c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/></svg>
+        验证 Zotero 账户并获取 API Key
+      </h2>
+      <p class="card-desc">系统将直连 Zotero 官方 API（<code>api.zotero.org</code>）核验您的账户身份并绑定生成专属 API Key。</p>
+
+      <!-- 严格 1:1 规则横幅 -->
+      <div class="rule-banner">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+        </svg>
+        <div>
+          <strong>严格一账户一 Key 原则</strong>：每个 Zotero 账户（以官方不可变 <code>User ID</code> 为唯一凭据）<strong>终身唯一绑定 1 个专属 API Key</strong>。重复验证将直接找回已分配的 API Key 与今日配额进度，无法重复申请多个 Key，请放心验证。
+        </div>
       </div>
 
       <div class="field">
-        <label for="zotero-key">Zotero API Key（推荐，即刻验证）</label>
+        <label for="zotero-key">Zotero API Key（只读即可，安全透明）</label>
         <div class="input-row">
-          <input id="zotero-key" type="password" placeholder="例如 24 位字符密钥，可在 zotero.org 免费创建" autocomplete="off" />
+          <input id="zotero-key" type="password" placeholder="粘贴您的 24 位 Zotero API Key" autocomplete="off" />
           <button id="btn-toggle-key" type="button" class="sm">显示</button>
         </div>
         <div class="hint">
-          只需在 Zotero 创建一个<strong>只读</strong>密钥即可（无需写入权限，完全安全）。<a href="https://www.zotero.org/settings/keys/new" target="_blank" rel="noopener noreferrer" style="color:#60a5fa;">点击此处前往 zotero.org 生成 API Key ↗</a>
+          只需在 Zotero 官网创建一个<strong>只读</strong>密钥即可（无需任何写入或文件上传权限，完全安全）。
+          <a href="https://www.zotero.org/settings/keys/new" target="_blank" rel="noopener noreferrer" style="color:#60a5fa; font-weight:600; text-decoration:none;">
+            立即前往 zotero.org 生成 API Key ↗
+          </a>
         </div>
       </div>
 
-      <div style="margin: 12px 0 16px;">
-        <a id="toggle-alt-method" href="javascript:void(0)" style="font-size:12.5px; color:var(--muted); text-decoration:none;">＋ 或使用公开的 Zotero User ID 注册</a>
-      </div>
-
-      <div id="alt-method-box" class="field hidden">
-        <label for="zotero-user-id">Zotero User ID（仅适用于公开个人资料的用户）</label>
-        <input id="zotero-user-id" type="text" placeholder="纯数字 ID，例如 1234567" />
-        <div class="hint">可以在 Zotero 客户端「编辑 → 设置 → 同步」中看到「用于 API 调用的 userID」。若未公开个人资料，请使用上方的 API Key 注册。</div>
-      </div>
-
-      <div style="margin-top: 18px;">
-        <button id="btn-submit" class="primary" style="width: 100%; padding: 12px 18px; font-size: 15px;" type="button">
+      <div style="margin-top: 20px;">
+        <button id="btn-submit" class="primary" style="width: 100%; padding: 13px 20px; font-size: 15px;" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>
           <span>验证 Zotero 账户并获取 API Key</span>
         </button>
       </div>
@@ -364,29 +628,35 @@
       <div class="user-info-row">
         <div id="res-avatar" class="user-avatar">Z</div>
         <div>
-          <div style="font-size:16px; font-weight:700;" id="res-title">注册成功！专属 API Key 已就绪</div>
+          <div style="font-size:17px; font-weight:700;" id="res-title">🎉 注册成功！专属 API Key 已就绪</div>
           <div style="font-size:13px; color:var(--muted); margin-top:2px;">
-            已绑定 Zotero 账户：<strong id="res-username" style="color:#f1f5f9;"></strong> (User ID: <span id="res-userid"></span>)
+            已认证 Zotero 账户：<strong id="res-username" style="color:#f1f5f9;"></strong>
+            <span style="margin: 0 4px;">·</span>
+            官方永久 User ID：<code id="res-userid" style="color:#6ee7b7;"></code>
           </div>
         </div>
       </div>
 
       <div class="key-box">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <span style="font-size:13px; font-weight:600; color:#e2e8f0;">您的专属服务端 API Key：</span>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <span style="font-size:13px; font-weight:600; color:#e2e8f0; display:flex; align-items:center; gap:6px;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="#6ee7b7"><path d="M12.65 10C11.83 7.67 9.61 6 7 6c-3.31 0-6 2.69-6 6s2.69 6 6 6c2.61 0 4.83-1.67 5.65-4H17v4h4v-4h2v-4H12.65zM7 14c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/></svg>
+            您的专属服务端 API Key：
+          </span>
           <button id="btn-copy-key" class="primary sm" type="button">一键复制 API Key</button>
         </div>
         <div id="res-key" class="key-display"></div>
-        <div id="res-note" style="font-size:12px; color:var(--muted);">每个 Zotero 账户唯一绑定此 API Key，后续验证可随时重新找回。</div>
+        <div id="res-note" style="font-size:12px; color:var(--muted);">每个 Zotero 账户终身唯一对应此 API Key，后续使用相同 Zotero 账户验证可随时找回。</div>
       </div>
 
+      <!-- 配额卡片 -->
       <div class="quota-grid">
         <div class="quota-item">
           <div class="q-label">每日下载限额</div>
           <div id="res-limit" class="q-val">-</div>
         </div>
         <div class="quota-item">
-          <div class="q-label">今日已下载篇数</div>
+          <div class="q-label">今日已下载</div>
           <div id="res-used" class="q-val">-</div>
         </div>
         <div class="quota-item">
@@ -394,31 +664,74 @@
           <div id="res-remaining" class="q-val" style="color:#6ee7b7;">-</div>
         </div>
       </div>
+      <div>
+        <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--muted);">
+          <span>今日配额消耗进度（以单篇论文去重计次，失败不扣除）</span>
+          <span id="res-pct-text">0%</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div id="res-progress-fill" class="progress-bar-fill"></div>
+        </div>
+      </div>
 
+      <!-- 客户端配置引导与模拟器 -->
       <div class="setup-guide">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <strong style="color:#f1f5f9;">📖 如何在 Zotero 中配置此服务？</strong>
-          <button id="btn-copy-server-url" class="sm" type="button">复制服务地址</button>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <strong style="color:#f1f5f9; display:flex; align-items:center; gap:6px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="#60a5fa"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+            如何在 Zotero 桌面端一键配置使用？
+          </strong>
+          <button id="btn-copy-server-url" class="sm" type="button">复制服务接口地址</button>
         </div>
         <ol>
-          <li>打开 Zotero 桌面端：点击菜单 <strong>编辑 (Edit) → 设置 (Preferences) → 支撑文献抓取 (SI Auto-Attach)</strong>；</li>
-          <li>启用 <strong>「远程兜底下载服务（无校园网/数据库权限时调用）」</strong> 面板；</li>
-          <li><strong>服务地址</strong> 填写：<code id="guide-server-url"></code>；</li>
-          <li><strong>密钥 / Token</strong> 粘贴上方为您分配的专属 API Key；</li>
-          <li>点击 <strong>「测试服务连接」</strong>，提示 <code>✅ 远程服务连接成功</code> 即可！后续在校外即可畅通下载正文 PDF 与 Supporting Information。</li>
+          <li>打开 Zotero 客户端：点击顶部菜单 <strong>编辑 (Edit) → 设置 (Preferences) → 支撑文献抓取 (SI Auto-Attach)</strong>；</li>
+          <li>勾选开启 <strong>「远程兜底下载服务（无校园网/数据库权限时调用）」</strong>；</li>
+          <li>在 <strong>服务接口地址</strong> 填入：<code id="guide-server-url"></code>；</li>
+          <li>在 <strong>密钥 / Token</strong> 粘贴上方为您分配的专属 API Key；</li>
+          <li>点击面板右侧的 <strong>「测试服务连接」</strong> 按钮，看到 <code>✅ 远程服务连接成功</code> 即配置完毕！后续在校外自动兜底下载正文 PDF 与 SI。</li>
         </ol>
+
+        <!-- 模拟器外观预览 -->
+        <div class="zotero-window-mockup">
+          <div class="mockup-header">
+            <span class="mockup-dot" style="background:#ef4444;"></span>
+            <span class="mockup-dot" style="background:#f59e0b;"></span>
+            <span class="mockup-dot" style="background:#10b981;"></span>
+            <span style="margin-left:6px;">Zotero 首选项 ➜ 支撑文献抓取 (SI Auto-Attach)</span>
+          </div>
+          <div class="mockup-body">
+            <div class="mockup-field highlight">
+              <span>🌐 远程服务接口地址：</span>
+              <strong style="color:#93c5fd;" id="mockup-url-val">-</strong>
+            </div>
+            <div class="mockup-field highlight">
+              <span>🔑 接口密钥 / Token：</span>
+              <strong style="color:#6ee7b7;" id="mockup-key-val">-</strong>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 
-    <!-- 获取 Zotero API Key 帮助卡片 -->
+    <!-- 教程帮助卡片 -->
     <div class="help-card">
-      <div style="font-weight:600; font-size:14.5px; color:#f1f5f9;">❓ 如何获取 Zotero API Key？（免费、极简、安全）</div>
+      <h3>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="#60a5fa"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H7c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.04-.42 1.99-1.07 2.75z"/></svg>
+        常见问题与指南
+      </h3>
       <ol>
-        <li>登录 Zotero 官网后，直接打开 <a href="https://www.zotero.org/settings/keys/new" target="_blank" rel="noopener noreferrer">Zotero 创建 API Key 页面 ↗</a>；</li>
-        <li><strong>Key Description</strong>：随便填写一个名字，例如 <code>si-attach</code>；</li>
-        <li><strong>权限选项</strong>：保持默认设置即可（<strong>不需要</strong>勾选任何写入或上传权限，只读即可，安全透明）；</li>
-        <li>点击页面下方的 <strong>Save Key</strong> 绿色按钮；</li>
-        <li>页面上会弹出一串约 24 位的字符密钥（例如 <code>2G...7x</code>），复制粘贴到上方即可完成注册！</li>
+        <li>
+          <strong>如何获取 Zotero API Key？</strong>
+          登录 Zotero 官网后，访问 <a href="https://www.zotero.org/settings/keys/new" target="_blank" rel="noopener noreferrer">Zotero 创建密钥页面 ↗</a>，Description 填 <code>si-server</code>，无需勾选写入权限，点击底部的 <strong>Save Key</strong> 复制 24 位字符即可。
+        </li>
+        <li>
+          <strong>换了电脑或丢失 Key 怎么找回？</strong>
+          重新访问本页面，输入该 Zotero 账户下的任意 API Key，系统将自动识别并为您呈现已绑定的服务端 Key。
+        </li>
+        <li>
+          <strong>为什么下载文献不扣配额？</strong>
+          系统按「单篇论文 (DOI/URL)」去重计费，同一天重复下载同一篇论文或同时下载正文+SI 仅计 1 篇；抓取失败完全不扣配额。
+        </li>
       </ol>
     </div>
   </div>
@@ -465,7 +778,10 @@
     let currentApiKey = "";
 
     async function init() {
-      $("guide-server-url").textContent = window.location.origin;
+      const serverOrigin = window.location.origin;
+      $("guide-server-url").textContent = serverOrigin;
+      $("mockup-url-val").textContent = serverOrigin;
+
       try {
         const res = await fetch("/api/v1/public/status");
         if (res.ok) {
@@ -482,13 +798,6 @@
       } catch (_) {}
     }
 
-    $("toggle-alt-method").addEventListener("click", () => {
-      const box = $("alt-method-box");
-      const isHidden = box.classList.contains("hidden");
-      box.classList.toggle("hidden", !isHidden);
-      $("toggle-alt-method").textContent = isHidden ? "－ 收起 User ID 输入" : "＋ 或使用公开的 Zotero User ID 注册";
-    });
-
     $("btn-toggle-key").addEventListener("click", () => {
       const inp = $("zotero-key");
       const isPw = inp.type === "password";
@@ -496,23 +805,26 @@
       $("btn-toggle-key").textContent = isPw ? "隐藏" : "显示";
     });
 
+    $("zotero-key").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") $("btn-submit").click();
+    });
+
     $("btn-submit").addEventListener("click", async () => {
       const zoteroKey = $("zotero-key").value.trim();
-      const zoteroUserId = $("zotero-user-id").value.trim();
 
-      if (!zoteroKey && !zoteroUserId) {
+      if (!zoteroKey) {
         showToast("请输入您的 Zotero API Key", true);
         return;
       }
 
       $("btn-submit").disabled = true;
-      $("btn-submit").textContent = "正在调用 Zotero 官方 API 核验身份...";
+      $("btn-submit").innerHTML = `<span class="dot"></span> 正在连接 Zotero 官方 API 校验身份...`;
 
       try {
         const res = await fetch("/api/v1/auth/register-zotero", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ zoteroKey, zoteroUserId })
+          body: JSON.stringify({ zoteroKey })
         });
         const data = await res.json();
         if (!res.ok) {
@@ -523,11 +835,12 @@
         currentApiKey = data.apiKey;
         if (data.isNew) {
           $("res-title").textContent = "🎉 注册成功！专属 API Key 已就绪";
-          $("res-note").textContent = "每个 Zotero 账户唯一绑定 1 个专属 API Key，后续使用相同 Zotero 账户验证可随时找回。";
+          $("res-note").textContent = "每个 Zotero 账户终身唯一绑定 1 个专属 API Key，后续验证可随时重新找回。";
         } else {
           $("res-title").textContent = "👋 账户已绑定：已为您找回专属 API Key";
-          $("res-note").textContent = "检测到该 Zotero 账户已拥有绑定的专属 API Key（每个账户仅限 1 个），已为您直接找回，配额进度保持同步。";
+          $("res-note").textContent = "检测到该 Zotero 账户已拥有绑定的专属 API Key（每个账户仅限 1 个），已为您直接找回，配额保持同步。";
         }
+
         $("res-username").textContent = data.zoteroUsername || "Zotero 用户";
         $("res-userid").textContent = data.zoteroUserId || "-";
         $("res-avatar").textContent = (data.zoteroUsername || "Z")[0].toUpperCase();
@@ -536,6 +849,14 @@
         $("res-used").textContent = `${data.usageCount} 篇`;
         $("res-remaining").textContent = data.dailyLimit === 0 ? "无限制" : `${data.remaining} 篇`;
 
+        $("mockup-key-val").textContent = data.apiKey;
+
+        const limit = data.dailyLimit || 1;
+        const used = data.usageCount || 0;
+        const pct = data.dailyLimit === 0 ? 0 : Math.min(100, Math.round((used / limit) * 100));
+        $("res-progress-fill").style.width = pct + "%";
+        $("res-pct-text").textContent = data.dailyLimit === 0 ? "无限制" : `${pct}% (${used}/${limit} 篇)`;
+
         $("result-card").classList.remove("hidden");
         $("result-card").scrollIntoView({ behavior: "smooth" });
         showToast(data.message || "成功获取 API Key！");
@@ -543,18 +864,26 @@
         showToast("请求失败: " + err.message, true);
       } finally {
         $("btn-submit").disabled = false;
-        $("btn-submit").textContent = "验证 Zotero 账户并获取 API Key";
+        $("btn-submit").innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg> <span>验证 Zotero 账户并获取 API Key</span>`;
       }
     });
 
     $("btn-copy-key").addEventListener("click", async () => {
       if (!currentApiKey) return;
       const ok = await copyText(currentApiKey);
+      if (ok) {
+        $("btn-copy-key").textContent = "已复制 ✓";
+        setTimeout(() => { $("btn-copy-key").textContent = "一键复制 API Key"; }, 2000);
+      }
       showToast(ok ? "已成功复制专属 API Key 到剪贴板！" : "自动复制失败，请手动长按复制", !ok);
     });
 
     $("btn-copy-server-url").addEventListener("click", async () => {
       const ok = await copyText(window.location.origin);
+      if (ok) {
+        $("btn-copy-server-url").textContent = "已复制 ✓";
+        setTimeout(() => { $("btn-copy-server-url").textContent = "复制服务接口地址"; }, 2000);
+      }
       showToast(ok ? "已成功复制服务端地址！" : "自动复制失败，请手动长按复制", !ok);
     });
 

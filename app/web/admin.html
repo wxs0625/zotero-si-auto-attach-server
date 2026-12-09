@@ -6,59 +6,84 @@
   <title>SI Auto-Attach 后台管理</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-border: #334155;
-      --text: #f1f5f9;
+      --bg: #0b1120;
+      --card: rgba(30, 41, 59, 0.72);
+      --card-border: rgba(255, 255, 255, 0.09);
+      --card-hover: rgba(51, 65, 85, 0.6);
+      --text: #f8fafc;
       --muted: #94a3b8;
       --primary: #3b82f6;
       --primary-hover: #2563eb;
+      --primary-glow: rgba(59, 130, 246, 0.22);
       --success: #10b981;
       --warn: #f59e0b;
       --danger: #ef4444;
-      --input-bg: #0f172a;
-      --radius: 12px;
+      --input-bg: rgba(15, 23, 42, 0.85);
+      --radius: 14px;
+      --radius-sm: 8px;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
-      background: radial-gradient(circle at top right, #1e293b 0%, var(--bg) 55%);
+      background: radial-gradient(circle at 85% 15%, #1e293b 0%, var(--bg) 60%);
       color: var(--text);
       min-height: 100vh;
-      padding: 28px 16px 52px;
-      line-height: 1.5;
+      padding: 32px 18px 64px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
     }
     .container {
-      max-width: 1040px;
+      max-width: 1080px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 22px;
     }
+
+    /* 顶部导航 */
     .header {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 6px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
       gap: 12px;
     }
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
+      flex-shrink: 0;
+    }
+    .brand-icon svg { width: 24px; height: 24px; fill: #fff; }
     .title-wrap h1 {
       margin: 0;
       font-size: 22px;
       font-weight: 700;
       letter-spacing: -0.01em;
+      color: #fff;
     }
     .title-wrap p {
       margin: 4px 0 0;
       color: var(--muted);
       font-size: 13px;
     }
-    .badges {
+    .header-links {
       display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
       align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
     }
     .badge {
       display: inline-flex;
@@ -68,55 +93,107 @@
       border-radius: 999px;
       font-size: 12px;
       font-weight: 600;
-      background: rgba(51, 65, 85, 0.7);
+      background: rgba(30, 41, 59, 0.8);
       border: 1px solid var(--card-border);
+      backdrop-filter: blur(8px);
     }
-    .badge.ok { color: #6ee7b7; border-color: rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.12); }
-    .badge.warn { color: #fcd34d; border-color: rgba(245, 158, 11, 0.4); background: rgba(245, 158, 11, 0.12); }
-    .badge.off { color: #fca5a5; border-color: rgba(239, 68, 68, 0.4); background: rgba(239, 68, 68, 0.12); }
+    .badge.ok { color: #6ee7b7; border-color: rgba(16, 185, 129, 0.35); background: rgba(16, 185, 129, 0.1); }
+    .badge.warn { color: #fcd34d; border-color: rgba(245, 158, 11, 0.35); background: rgba(245, 158, 11, 0.1); }
+    .badge.off { color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); background: rgba(239, 68, 68, 0.1); }
     .dot {
       width: 7px;
       height: 7px;
       border-radius: 50%;
       background: currentColor;
     }
+    .badge.ok .dot { box-shadow: 0 0 8px #10b981; }
+
+    a.link-btn {
+      text-decoration: none;
+      color: #cbd5e1;
+      border: 1px solid var(--card-border);
+      background: rgba(30, 41, 59, 0.6);
+      padding: 6px 13px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      transition: all 0.18s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    a.link-btn:hover {
+      color: #fff;
+      background: #334155;
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    /* 概览统计指标网格 */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+    }
+    .kpi-card {
+      background: rgba(30, 41, 59, 0.45);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: all 0.2s;
+    }
+    .kpi-card:hover {
+      background: var(--card-hover);
+      transform: translateY(-1px);
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); }
+    .kpi-val { font-size: 22px; font-weight: 700; color: #fff; }
+
+    /* 通用卡片容器 */
     .card {
       background: var(--card);
       border: 1px solid var(--card-border);
       border-radius: var(--radius);
-      padding: 22px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+      padding: 24px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(14px);
     }
     .auth-card {
       max-width: 460px;
-      margin: 36px auto 0;
+      margin: 40px auto 0;
       width: 100%;
     }
     .card h2 {
       margin: 0 0 6px;
-      font-size: 16px;
+      font-size: 17px;
       font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
     .card-desc {
-      margin: 0 0 16px;
+      margin: 0 0 18px;
       font-size: 13px;
       color: var(--muted);
     }
-    .field {
-      margin-bottom: 14px;
-    }
+
+    /* 表单控件 */
+    .field { margin-bottom: 15px; }
     .field:last-child { margin-bottom: 0; }
     .field label {
       display: block;
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 600;
       margin-bottom: 6px;
-      color: #e2e8f0;
+      color: #f1f5f9;
     }
     .hint {
       font-size: 12px;
       color: var(--muted);
-      margin-top: 5px;
+      margin-top: 6px;
+      line-height: 1.45;
     }
     input[type="text"],
     input[type="password"],
@@ -125,14 +202,14 @@
     select,
     textarea {
       width: 100%;
-      padding: 9px 12px;
-      border-radius: 8px;
+      padding: 10px 13px;
+      border-radius: var(--radius-sm);
       border: 1px solid var(--card-border);
       background: var(--input-bg);
       color: var(--text);
       font-size: 14px;
       outline: none;
-      transition: border-color 0.15s;
+      transition: all 0.2s;
     }
     textarea {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -141,6 +218,7 @@
     }
     input:focus, select:focus, textarea:focus {
       border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-glow);
     }
     .grid-3 {
       display: grid;
@@ -156,7 +234,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 18px;
-      margin-top: 10px;
+      margin-top: 12px;
     }
     .check-item {
       display: flex;
@@ -164,53 +242,74 @@
       gap: 8px;
       font-size: 13px;
       cursor: pointer;
+      user-select: none;
     }
     .check-item input {
       width: 16px;
       height: 16px;
       accent-color: var(--primary);
     }
+
     button {
       border: 1px solid var(--card-border);
       background: #334155;
       color: var(--text);
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-size: 13px;
+      padding: 9px 15px;
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+      transition: all 0.18s;
       white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
     }
-    button:hover { background: #475569; }
+    button:hover {
+      background: #475569;
+      border-color: rgba(255, 255, 255, 0.16);
+    }
     button:disabled { opacity: 0.55; cursor: not-allowed; }
-    button.sm { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
+    button.sm {
+      padding: 5px 11px;
+      font-size: 12px;
+      border-radius: 6px;
+    }
     button.primary {
-      background: var(--primary);
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
       border-color: var(--primary);
       color: #fff;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
     }
-    button.primary:hover { background: var(--primary-hover); }
+    button.primary:hover {
+      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.5);
+      transform: translateY(-1px);
+    }
     button.danger {
       background: rgba(239, 68, 68, 0.15);
-      border-color: rgba(239, 68, 68, 0.45);
+      border-color: rgba(239, 68, 68, 0.4);
       color: #fca5a5;
     }
-    button.danger:hover { background: rgba(239, 68, 68, 0.25); }
+    button.danger:hover {
+      background: rgba(239, 68, 68, 0.28);
+      border-color: rgba(239, 68, 68, 0.6);
+    }
+
     .row-between {
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 12px;
     }
     .zotero-box {
-      background: rgba(15, 23, 42, 0.65);
-      border: 1px dashed var(--card-border);
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px dashed rgba(59, 130, 246, 0.35);
       border-radius: 10px;
-      padding: 12px 14px;
+      padding: 14px 16px;
       font-size: 13px;
-      margin-bottom: 16px;
+      margin-bottom: 18px;
     }
     code {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -218,23 +317,69 @@
       padding: 2px 7px;
       border-radius: 6px;
       font-size: 12.5px;
-      word-break: break-all;
+      color: #93c5fd;
     }
-    .toast {
-      padding: 11px 14px;
-      border-radius: 8px;
-      font-size: 13px;
-      display: none;
-    }
-    .toast.show { display: block; }
-    .toast.ok { background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.45); color: #6ee7b7; }
-    .toast.err { background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.45); color: #fca5a5; }
-    .hidden { display: none !important; }
-    .table-wrap {
-      overflow-x: auto;
+
+    /* 搜索与过滤工具栏 */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
       margin-top: 14px;
+      padding: 10px 14px;
+      background: rgba(15, 23, 42, 0.55);
       border: 1px solid var(--card-border);
       border-radius: 10px;
+    }
+    .search-box {
+      flex: 1;
+      min-width: 240px;
+      position: relative;
+    }
+    .search-box input {
+      padding-left: 32px;
+      font-size: 13px;
+    }
+    .search-icon {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .pill-btn {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(51, 65, 85, 0.4);
+      border: 1px solid var(--card-border);
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .pill-btn:hover { color: #fff; background: #334155; }
+    .pill-btn.active {
+      background: rgba(59, 130, 246, 0.2);
+      border-color: rgba(59, 130, 246, 0.5);
+      color: #93c5fd;
+    }
+
+    /* 表格组件 */
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 12px;
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.4);
     }
     table {
       width: 100%;
@@ -243,31 +388,43 @@
     }
     th, td {
       text-align: left;
-      padding: 10px 12px;
-      border-bottom: 1px solid rgba(51, 65, 85, 0.7);
+      padding: 11px 14px;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.6);
       vertical-align: middle;
     }
     th {
-      background: rgba(15, 23, 42, 0.7);
+      background: rgba(15, 23, 42, 0.75);
       color: var(--muted);
       font-weight: 600;
       font-size: 12px;
       white-space: nowrap;
     }
     tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(51, 65, 85, 0.2); }
     .limit-input {
       width: 82px !important;
       padding: 5px 8px !important;
       font-size: 13px !important;
     }
-    .stats-row {
-      display: flex;
-      gap: 18px;
-      flex-wrap: wrap;
-      font-size: 13px;
-      color: var(--muted);
+
+    .toast {
+      padding: 12px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      display: none;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(10px);
+      animation: fadeIn 0.25s ease-out;
     }
-    .stats-row strong { color: var(--text); }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .toast.show { display: block; }
+    .toast.ok { background: rgba(16, 185, 129, 0.18); border: 1px solid rgba(16, 185, 129, 0.5); color: #6ee7b7; }
+    .toast.err { background: rgba(239, 68, 68, 0.18); border: 1px solid rgba(239, 68, 68, 0.5); color: #fca5a5; }
+    .hidden { display: none !important; }
+
     .batch-output {
       margin-top: 14px;
       background: rgba(16, 185, 129, 0.08);
@@ -277,7 +434,7 @@
     }
     .actions-line {
       display: flex;
-      gap: 8px;
+      gap: 7px;
       flex-wrap: wrap;
       align-items: center;
     }
@@ -285,25 +442,37 @@
 </head>
 <body>
   <div class="container">
-    <div class="header">
-      <div class="title-wrap">
-        <h1>SI Auto-Attach 服务端管理后台</h1>
-        <p>管理管理员登录账号、批量分发 API Key 及每个 API 每日论文下载配额。</p>
+    <!-- 顶部导航栏 -->
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>
+        </div>
+        <div class="title-wrap">
+          <h1>SI Auto-Attach 服务端管理后台</h1>
+          <p>管理员控制台：监控配额使用、批量生成与分发 Key、调整抓取与缓存策略</p>
+        </div>
       </div>
-      <div class="badges">
-        <a class="link-btn" href="/" title="前往普通用户注册中心" style="text-decoration:none; padding:5px 10px; border-radius:999px;">用户注册中心 ↗</a>
-        <span id="badge-version" class="badge"><span class="dot"></span>版本加载中...</span>
-        <span id="badge-auth" class="badge warn"><span class="dot"></span>状态加载中...</span>
+      <div class="header-links">
+        <a class="link-btn" href="/" title="前往普通用户注册中心" style="text-decoration:none;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+          用户注册主页 ↗
+        </a>
+        <span id="badge-version" class="badge"><span class="dot"></span>v1.0.0</span>
+        <span id="badge-auth" class="badge warn"><span class="dot"></span>检测中...</span>
         <button id="btn-logout" type="button" class="sm hidden">退出登录</button>
       </div>
-    </div>
+    </header>
 
     <div id="toast" class="toast"></div>
 
-    <!-- 首次初始化管理员账号密码 -->
+    <!-- 首次初始化管理员账号密码卡片 -->
     <div id="setup-card" class="card auth-card hidden">
-      <h2>🛠️ 初始化管理员登录账号</h2>
-      <p class="card-desc">首次使用请先设置后台登录账号与密码（持久化保存在挂载卷 <code>./data</code> 中）。</p>
+      <h2>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#3b82f6"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+        初始化管理员登录账号
+      </h2>
+      <p class="card-desc">首次运行请设置后台管理员账号与密码（数据持久化在 <code>./data/admin_auth.json</code>）。</p>
       <div class="field">
         <label for="setup-username">登录账号</label>
         <input id="setup-username" type="text" placeholder="例如 admin" value="admin" autocomplete="username" />
@@ -316,27 +485,30 @@
         <label for="setup-password2">确认密码</label>
         <input id="setup-password2" type="password" placeholder="再次输入密码" autocomplete="new-password" />
       </div>
-      <button id="btn-setup" class="primary" style="width:100%; margin-top:6px;" type="button">创建管理员账号并进入后台</button>
+      <button id="btn-setup" class="primary" style="width:100%; margin-top:8px;" type="button">创建管理员账号并进入后台</button>
     </div>
 
-    <!-- 管理员登录 -->
+    <!-- 管理员登录卡片 -->
     <div id="login-card" class="card auth-card hidden">
-      <h2>🔐 管理员登录</h2>
-      <p class="card-desc">请输入管理员账号与密码以管理 API Key 和每日下载限额。</p>
+      <h2>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#3b82f6"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+        管理员登录
+      </h2>
+      <p class="card-desc">请输入后台管理员账号与密码解锁控制台。</p>
       <div class="field">
         <label for="login-username">账号</label>
-        <input id="login-username" type="text" placeholder="请输入账号" autocomplete="username" />
+        <input id="login-username" type="text" placeholder="请输入管理员账号" autocomplete="username" />
       </div>
       <div class="field">
         <label for="login-password">密码</label>
-        <input id="login-password" type="password" placeholder="请输入密码" autocomplete="current-password" />
+        <input id="login-password" type="password" placeholder="请输入管理员密码" autocomplete="current-password" />
       </div>
-      <button id="btn-login" class="primary" style="width:100%; margin-top:6px;" type="button">登录</button>
+      <button id="btn-login" class="primary" style="width:100%; margin-top:8px;" type="button">登录控制台</button>
     </div>
 
-    <!-- 主后台界面 -->
-    <div id="main-panel" class="hidden" style="display:flex; flex-direction:column; gap:20px;">
-      <!-- Zotero 接口地址 & 统计 -->
+    <!-- 主后台控制界面 -->
+    <div id="main-panel" class="hidden" style="display:flex; flex-direction:column; gap:22px;">
+      <!-- 概览看板 -->
       <div class="card">
         <div class="zotero-box">
           <div class="row-between">
@@ -344,25 +516,45 @@
             <button id="btn-copy-url" type="button" class="sm">复制接口地址</button>
           </div>
           <div class="hint" style="margin-top:6px;">
-            将下方生成的任意 API Key 填入 Zotero「编辑 → 设置 → 支撑文献抓取 → 远程兜底下载服务」的密钥栏即可使用。同一篇论文当天重复请求或同时抓取正文+SI 仅计为 <strong>1 篇</strong> 配额。
+            在 Zotero「编辑 → 设置 → 支撑文献抓取」中填入此地址与下方任一分配的 API Key 即可。单篇论文当天去重计次，失败不扣除配额。
           </div>
         </div>
-        <div class="row-between">
-          <div class="stats-row">
-            <span>API 总数：<strong id="stat-total-keys">0</strong></span>
-            <span>Zotero 注册用户：<strong id="stat-zotero-users">0</strong></span>
-            <span>管理员生成：<strong id="stat-manual-keys">0</strong></span>
-            <span>启用中：<strong id="stat-active-keys">0</strong></span>
-            <span>今日累计下载：<strong id="stat-today-dl">0</strong> 篇</span>
-            <span>重置时区：<strong id="stat-tz">Asia/Shanghai</strong></span>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">API Key 总数</span>
+            <span class="kpi-val" id="stat-total-keys">0</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Zotero 注册用户</span>
+            <span class="kpi-val" id="stat-zotero-users" style="color:#6ee7b7;">0</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">管理员生成</span>
+            <span class="kpi-val" id="stat-manual-keys" style="color:#93c5fd;">0</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">启用中 Key</span>
+            <span class="kpi-val" id="stat-active-keys">0</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">今日下载论文</span>
+            <span class="kpi-val" id="stat-today-dl" style="color:#fcd34d;">0</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">配额重置时区</span>
+            <span class="kpi-val" style="font-size:15px; font-weight:600;" id="stat-tz">Asia/Shanghai</span>
           </div>
         </div>
       </div>
 
-      <!-- 批量生成 API Key -->
+      <!-- 批量生成 API Key 卡片 -->
       <div class="card">
-        <h2>⚡ 自动批量生成 API Key</h2>
-        <p class="card-desc">一次批量生成多个随机 API Key，并为每个 Key 设置每日可下载的论文数量上限（<code>0</code> 表示不限制）。</p>
+        <h2>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="#3b82f6"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+          自动批量生成 API Key
+        </h2>
+        <p class="card-desc">一次性生成多个随机 API Key，并为每个 Key 分配每日论文下载限额（<code>0</code> 表示不限制）。</p>
         <div class="grid-3">
           <div class="field">
             <label for="batch-count">生成数量（1 ~ 100）</label>
@@ -374,31 +566,34 @@
           </div>
           <div class="field">
             <label for="batch-prefix">备注名称前缀</label>
-            <input id="batch-prefix" type="text" value="user" placeholder="例如 student / lab" />
+            <input id="batch-prefix" type="text" value="user" placeholder="例如 lab / student" />
           </div>
         </div>
         <div class="actions-line" style="margin-top:14px;">
-          <button id="btn-batch-gen" class="primary" type="button">自动批量生成 API</button>
+          <button id="btn-batch-gen" class="primary" type="button">批量生成 API Key</button>
         </div>
 
         <div id="batch-result" class="batch-output hidden">
           <div class="row-between" style="margin-bottom:8px;">
             <strong style="color:#6ee7b7; font-size:13px;">本次批量生成的 API Key：</strong>
             <div class="actions-line">
-              <button id="btn-copy-batch" type="button" class="sm">复制全部</button>
-              <button id="btn-export-batch" type="button" class="sm">导出 CSV</button>
+              <button id="btn-copy-batch" type="button" class="sm">一键复制全部</button>
+              <button id="btn-export-batch" type="button" class="sm">导出为 CSV</button>
             </div>
           </div>
           <textarea id="batch-textarea" rows="5" readonly></textarea>
         </div>
       </div>
 
-      <!-- API Key 列表管理 -->
+      <!-- API Key 列表与搜索管理 -->
       <div class="card">
         <div class="row-between">
           <div>
-            <h2>🗝️ API Key 配额与列表管理</h2>
-            <p class="card-desc" style="margin-bottom:0;">可单独修改每个 API 每天允许下载的论文数量、启停状态、清零今日计数或导出分发。</p>
+            <h2>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="#3b82f6"><path d="M12.65 10C11.83 7.67 9.61 6 7 6c-3.31 0-6 2.69-6 6s2.69 6 6 6c2.61 0 4.83-1.67 5.65-4H17v4h4v-4h2v-4H12.65zM7 14c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/></svg>
+              API Key 配额与列表管理
+            </h2>
+            <p class="card-desc" style="margin-bottom:0;">支持实时搜索、来源筛选、单独修改每日限额、启用/停用与今日下载重置。</p>
           </div>
           <div class="actions-line">
             <button id="btn-refresh-keys" type="button" class="sm">刷新列表</button>
@@ -406,11 +601,26 @@
           </div>
         </div>
 
+        <!-- 实时搜索与过滤工具栏 -->
+        <div class="filter-bar">
+          <div class="search-box">
+            <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+            <input id="key-search" type="text" placeholder="搜索名称、API Key、Zotero 用户名或 User ID..." />
+          </div>
+          <div class="filter-pills">
+            <button type="button" class="pill-btn active" data-filter="all">全部</button>
+            <button type="button" class="pill-btn" data-filter="zotero">Zotero 用户</button>
+            <button type="button" class="pill-btn" data-filter="manual">管理员生成</button>
+            <button type="button" class="pill-btn" data-filter="enabled">启用中</button>
+            <button type="button" class="pill-btn" data-filter="disabled">已停用</button>
+          </div>
+        </div>
+
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>名称</th>
+                <th>账号与来源</th>
                 <th>API Key</th>
                 <th>今日已用</th>
                 <th>每日限额 (篇/天)</th>
@@ -420,16 +630,19 @@
               </tr>
             </thead>
             <tbody id="keys-tbody">
-              <tr><td colspan="7" style="text-align:center; color:var(--muted);">暂无 API Key，请在上方批量生成</td></tr>
+              <tr><td colspan="7" style="text-align:center; color:var(--muted); padding:20px;">暂无 API Key，请在上方批量生成或通过用户中心注册</td></tr>
             </tbody>
           </table>
         </div>
       </div>
 
-      <!-- 抓取与缓存设置（无代理选项） -->
+      <!-- 抓取策略与本地缓存设置 -->
       <div class="card">
-        <h2>⚙️ 文献抓取与缓存设置</h2>
-        <p class="card-desc">配置返回格式、开放获取兜底与本地文件缓存策略。</p>
+        <h2>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="#3b82f6"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+          文献抓取与缓存策略设置
+        </h2>
+        <p class="card-desc">配置开放注册开关、返回模式、OA 兜底服务与缓存存储目录。</p>
 
         <div class="grid-2">
           <div class="field">
@@ -438,6 +651,11 @@
               <option value="url">url（推荐，返回 /files/... 下载链接）</option>
               <option value="base64">base64（JSON 内联文件编码）</option>
             </select>
+          </div>
+          <div class="field">
+            <label for="default_daily_limit">新注册用户默认每日下载限额（篇/天）</label>
+            <input id="default_daily_limit" type="number" min="0" max="100000" value="20" />
+            <div class="hint">新用户通过 Zotero 账户自助注册时默认分配的每日下载额度（0 为不限）。</div>
           </div>
           <div class="field">
             <label for="unpaywall_email">Unpaywall 邮箱 (可选，用于 OA 正文兜底)</label>
@@ -455,15 +673,12 @@
             <label for="cache_ttl_hours">缓存保留时长（小时，0 为永久）</label>
             <input id="cache_ttl_hours" type="number" min="0" max="87600" value="168" />
           </div>
-          <div class="field">
-            <label for="default_daily_limit">新注册用户默认每日下载限额（篇/天）</label>
-            <input id="default_daily_limit" type="number" min="0" max="100000" value="20" />
-            <div class="hint">新用户通过 Zotero 账户自助注册时默认获得的每日论文配额（0 为不限）。</div>
-          </div>
-          <div class="field">
+          <div class="field" style="grid-column: 1 / -1;">
             <label for="cache_dir">缓存文献保存路径 (CACHE_DIR)</label>
-            <input id="cache_dir" type="text" placeholder="留空使用默认路径 (/app/data/cache)" />
-            <div class="hint">Docker 部署时：<code>/app/data</code> 对应宿主机 <code>./data</code>；<code>/app/cache</code> 对应 <code>.env</code> 中 <code>HOST_CACHE_DIR</code> 指定的宿主机目录（默认 <code>./scipaper</code>）。非 Docker 运行时可直接填本机绝对路径。</div>
+            <input id="cache_dir" type="text" placeholder="留空使用默认路径 (/app/cache)" />
+            <div class="hint">
+              Docker 部署时：<code>/app/data</code> 对应宿主机 <code>./data</code>；<code>/app/cache</code> 对应 <code>.env</code> 中 <code>HOST_CACHE_DIR</code> 指定的宿主机目录（默认 <code>./scipaper</code>）。非 Docker 运行时可直接填本机绝对路径。
+            </div>
           </div>
         </div>
 
@@ -486,12 +701,12 @@
           </label>
         </div>
 
-        <div class="row-between" style="margin-top:16px; padding-top:14px; border-top:1px solid var(--card-border);">
+        <div class="row-between" style="margin-top:18px; padding-top:16px; border-top:1px solid var(--card-border);">
           <div>
-            <div class="stats-row">
-              <span>已缓存论文：<strong id="stat-papers">0</strong> 篇</span>
-              <span>缓存文件：<strong id="stat-files">0</strong> 个</span>
-              <span>占用空间：<strong id="stat-size">0 MB</strong></span>
+            <div class="stats-row" style="display:flex; gap:16px; flex-wrap:wrap; font-size:13px; color:var(--muted);">
+              <span>已缓存论文：<strong id="stat-papers" style="color:#fff;">0</strong> 篇</span>
+              <span>缓存文件：<strong id="stat-files" style="color:#fff;">0</strong> 个</span>
+              <span>占用空间：<strong id="stat-size" style="color:#fff;">0 MB</strong></span>
             </div>
             <div class="hint" style="margin-top:6px;">
               当前实际保存位置：<code id="stat-cache-dir">-</code>
@@ -506,8 +721,11 @@
 
       <!-- 修改管理员账号密码 -->
       <div class="card">
-        <h2>👤 修改管理员登录账号与密码</h2>
-        <p class="card-desc">更新当前后台的登录账号和密码。</p>
+        <h2>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="#3b82f6"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+          管理员安全设置
+        </h2>
+        <p class="card-desc">修改当前后台的管理员用户名与密码。</p>
         <div class="grid-3">
           <div class="field">
             <label for="acct-current-pw">当前密码</label>
@@ -522,8 +740,8 @@
             <input id="acct-new-pw" type="password" placeholder="至少 4 位字符" />
           </div>
         </div>
-        <div class="actions-line" style="margin-top:12px;">
-          <button id="btn-update-account" type="button">更新账号密码</button>
+        <div class="actions-line" style="margin-top:14px;">
+          <button id="btn-update-account" type="button">更新管理员账号密码</button>
         </div>
       </div>
     </div>
@@ -535,7 +753,33 @@
 
     let lastBatchCreated = [];
     let currentKeys = [];
+    let currentFilter = "all";
+    let currentSearchText = "";
     const revealedKeyIds = new Set();
+
+    function showToast(msg, isError = false) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.className = "toast show " + (isError ? "err" : "ok");
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => { el.className = "toast"; }, 5000);
+    }
+
+    function getSessionToken() {
+      return sessionStorage.getItem(TOKEN_KEY) || "";
+    }
+
+    function setSessionToken(t) {
+      if (t) sessionStorage.setItem(TOKEN_KEY, t);
+      else sessionStorage.removeItem(TOKEN_KEY);
+    }
+
+    function adminHeaders(extra = {}) {
+      const h = { ...extra };
+      const t = getSessionToken();
+      if (t) h["X-Admin-Token"] = t;
+      return h;
+    }
 
     async function copyText(text) {
       if (!text) return false;
@@ -563,30 +807,6 @@
       }
       document.body.removeChild(ta);
       return ok;
-    }
-
-    function showToast(msg, isError = false) {
-      const el = $("toast");
-      el.textContent = msg;
-      el.className = "toast show " + (isError ? "err" : "ok");
-      clearTimeout(el._timer);
-      el._timer = setTimeout(() => { el.className = "toast"; }, 5000);
-    }
-
-    function getSessionToken() {
-      return sessionStorage.getItem(TOKEN_KEY) || "";
-    }
-
-    function setSessionToken(t) {
-      if (t) sessionStorage.setItem(TOKEN_KEY, t);
-      else sessionStorage.removeItem(TOKEN_KEY);
-    }
-
-    function adminHeaders(extra = {}) {
-      const h = { ...extra };
-      const t = getSessionToken();
-      if (t) h["X-Admin-Token"] = t;
-      return h;
     }
 
     function escapeHtml(s) {
@@ -617,15 +837,13 @@
       const badge = $("badge-auth");
       if (st.authRequired) {
         badge.className = "badge ok";
-        badge.innerHTML = `<span class="dot"></span>API 鉴权已开启（${st.keySummary?.activeKeys || 0} 个有效 Key）`;
+        badge.innerHTML = `<span class="dot"></span>API 鉴权开启（${st.keySummary?.activeKeys || 0} 个有效）`;
       } else {
         badge.className = "badge warn";
-        badge.innerHTML = `<span class="dot"></span>暂未生成 API Key（免密模式）`;
+        badge.innerHTML = `<span class="dot"></span>免密模式（未配置 Key）`;
       }
       $("btn-logout").classList.toggle("hidden", !st.loggedIn);
-      if (st.username) {
-        $("acct-new-user").value = st.username;
-      }
+      if (st.username) $("acct-new-user").value = st.username;
       if (st.timezone) $("stat-tz").textContent = st.timezone;
       updateSummary(st.keySummary);
       updateCacheStats(st.cacheStats);
@@ -648,32 +866,62 @@
       if (stats.cacheDir) $("stat-cache-dir").textContent = stats.cacheDir;
     }
 
-    function renderKeysTable(keys) {
-      currentKeys = keys || [];
+    function filterKeys(keys) {
+      let filtered = keys || [];
+      if (currentFilter === "zotero") {
+        filtered = filtered.filter(k => k.source === "zotero");
+      } else if (currentFilter === "manual") {
+        filtered = filtered.filter(k => k.source !== "zotero");
+      } else if (currentFilter === "enabled") {
+        filtered = filtered.filter(k => k.enabled);
+      } else if (currentFilter === "disabled") {
+        filtered = filtered.filter(k => !k.enabled);
+      }
+
+      if (currentSearchText) {
+        const q = currentSearchText.toLowerCase();
+        filtered = filtered.filter(k =>
+          (k.name || "").toLowerCase().includes(q) ||
+          (k.key || "").toLowerCase().includes(q) ||
+          (k.zoteroUsername || "").toLowerCase().includes(q) ||
+          (k.zoteroUserId || "").toLowerCase().includes(q)
+        );
+      }
+      return filtered;
+    }
+
+    function renderKeysTable() {
       const tbody = $("keys-tbody");
-      if (!currentKeys.length) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--muted);">暂无 API Key，请在上方批量生成</td></tr>`;
+      const displayed = filterKeys(currentKeys);
+
+      if (!displayed.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--muted); padding:24px;">未匹配到符合条件的 API Key</td></tr>`;
         return;
       }
-      tbody.innerHTML = currentKeys.map((k) => {
+
+      tbody.innerHTML = displayed.map((k) => {
         const shown = revealedKeyIds.has(k.id) ? k.key : maskKey(k.key);
         const limitLabel = k.dailyLimit === 0 ? "不限" : `${k.dailyLimit} 篇`;
         const statusBadge = k.enabled
-          ? `<span class="badge ok"><span class="dot"></span>启用</span>`
-          : `<span class="badge off"><span class="dot"></span>停用</span>`;
+          ? `<span class="badge ok" style="padding:2px 8px; font-size:11px;"><span class="dot"></span>启用</span>`
+          : `<span class="badge off" style="padding:2px 8px; font-size:11px;"><span class="dot"></span>停用</span>`;
+
+        const isZotero = k.source === "zotero";
+        const accountCell = `
+          <div style="display:flex; flex-direction:column; gap:3px;">
+            <div style="display:flex; align-items:center; gap:6px;">
+              ${isZotero
+                ? `<span class="badge ok" style="padding:1px 6px; font-size:10.5px;">Zotero 注册</span>`
+                : `<span class="badge" style="padding:1px 6px; font-size:10.5px; background:#334155;">管理员生成</span>`}
+              <strong>${escapeHtml(k.zoteroUsername || k.name)}</strong>
+            </div>
+            ${k.zoteroUserId ? `<span style="font-size:11px; color:var(--muted);">Zotero ID: <code>${escapeHtml(k.zoteroUserId)}</code></span>` : ''}
+          </div>
+        `;
+
         return `
           <tr data-id="${escapeHtml(k.id)}">
-            <td>
-              <div style="display:flex; flex-direction:column; gap:3px;">
-                <div style="display:flex; align-items:center; gap:6px;">
-                  ${k.source === 'zotero'
-                    ? `<span class="badge ok" style="padding:1px 6px; font-size:11px;">Zotero 注册</span>`
-                    : `<span class="badge" style="padding:1px 6px; font-size:11px; background:#334155;">管理员生成</span>`}
-                  <strong>${escapeHtml(k.zoteroUsername || k.name)}</strong>
-                </div>
-                ${k.zoteroUserId ? `<span style="font-size:11.5px; color:var(--muted);">Zotero ID: ${escapeHtml(k.zoteroUserId)}</span>` : ''}
-              </div>
-            </td>
+            <td>${accountCell}</td>
             <td>
               <div class="actions-line">
                 <code>${escapeHtml(shown)}</code>
@@ -718,7 +966,9 @@
       const stData = await stRes.json();
 
       updateHeaderBadges(stData);
-      renderKeysTable(keysData.keys || []);
+      currentKeys = keysData.keys || [];
+      renderKeysTable();
+
       const cfg = cfgData.config || {};
       $("response_mode").value = cfg.response_mode || "url";
       $("unpaywall_email").value = cfg.unpaywall_email || "";
@@ -753,6 +1003,21 @@
       }
     }
 
+    // 搜索过滤绑定
+    $("key-search").addEventListener("input", (e) => {
+      currentSearchText = e.target.value.trim();
+      renderKeysTable();
+    });
+
+    document.querySelectorAll(".pill-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".pill-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilter = btn.dataset.filter;
+        renderKeysTable();
+      });
+    });
+
     $("btn-setup").addEventListener("click", async () => {
       const username = $("setup-username").value.trim();
       const password = $("setup-password").value;
@@ -767,14 +1032,11 @@
         body: JSON.stringify({ username, password }),
       });
       const data = await res.json();
-      if (!res.ok) {
-        showToast(data.detail || "初始化失败", true);
-        return;
-      }
+      if (!res.ok) return showToast(data.detail || "初始化失败", true);
       setSessionToken(data.sessionToken);
       $("setup-password").value = "";
       $("setup-password2").value = "";
-      showToast("管理员账号已创建并登录");
+      showToast("管理员账号创建成功并已登录");
       await refreshAuthView();
     });
 
@@ -787,10 +1049,7 @@
         body: JSON.stringify({ username, password }),
       });
       const data = await res.json();
-      if (!res.ok) {
-        showToast(data.detail || "登录失败", true);
-        return;
-      }
+      if (!res.ok) return showToast(data.detail || "登录失败", true);
       setSessionToken(data.sessionToken);
       $("login-password").value = "";
       showToast("登录成功");
@@ -810,6 +1069,10 @@
 
     $("btn-copy-url").addEventListener("click", async () => {
       const ok = await copyText(window.location.origin);
+      if (ok) {
+        $("btn-copy-url").textContent = "已复制 ✓";
+        setTimeout(() => { $("btn-copy-url").textContent = "复制接口地址"; }, 2000);
+      }
       showToast(ok ? "已复制服务接口地址" : "自动复制失败，请手动复制地址", !ok);
     });
 
@@ -823,16 +1086,13 @@
         body: JSON.stringify({ count, dailyLimit, prefix }),
       });
       const data = await res.json();
-      if (!res.ok) {
-        showToast(data.detail || "生成失败", true);
-        return;
-      }
+      if (!res.ok) return showToast(data.detail || "生成失败", true);
       lastBatchCreated = data.created || [];
       $("batch-textarea").value = lastBatchCreated
         .map(k => `${k.name}\t${k.key}\t每日限额:${k.dailyLimit === 0 ? "不限" : k.dailyLimit + "篇"}`)
         .join("\n");
       $("batch-result").classList.remove("hidden");
-      showToast(data.message || "生成成功");
+      showToast(data.message || "批量生成成功");
       await loadDashboardData();
     });
 
@@ -840,33 +1100,32 @@
       const txt = lastBatchCreated.map(k => k.key).join("\n");
       if (!txt) return;
       const ok = await copyText(txt);
+      if (ok) {
+        $("btn-copy-batch").textContent = "已复制全部 ✓";
+        setTimeout(() => { $("btn-copy-batch").textContent = "一键复制全部"; }, 2000);
+      }
       showToast(ok ? `已复制 ${lastBatchCreated.length} 个 API Key` : "自动复制失败，请手动全选复制", !ok);
     });
 
     $("btn-export-batch").addEventListener("click", () => {
       if (!lastBatchCreated.length) return;
       const rows = [["名称", "API Key", "每日限额(篇)", "创建时间"]];
-      for (const k of lastBatchCreated) {
-        rows.push([k.name, k.key, k.dailyLimit, k.createdAt]);
-      }
+      for (const k of lastBatchCreated) rows.push([k.name, k.key, k.dailyLimit, k.createdAt]);
       downloadCsv("api-keys-batch.csv", rows);
     });
 
     $("btn-export-all").addEventListener("click", () => {
-      if (!currentKeys.length) {
-        showToast("当前没有可导出的 API Key", true);
-        return;
-      }
-      const rows = [["名称", "API Key", "今日已用", "每日限额(0为不限)", "状态", "创建时间"]];
+      if (!currentKeys.length) return showToast("当前没有可导出的 API Key", true);
+      const rows = [["账号名称", "来源", "Zotero ID", "API Key", "今日已用", "每日限额(0不限)", "状态", "创建时间"]];
       for (const k of currentKeys) {
-        rows.push([k.name, k.key, k.usageCount, k.dailyLimit, k.enabled ? "启用" : "停用", k.createdAt]);
+        rows.push([k.zoteroUsername || k.name, k.source === "zotero" ? "Zotero注册" : "管理员生成", k.zoteroUserId || "-", k.key, k.usageCount, k.dailyLimit, k.enabled ? "启用" : "停用", k.createdAt]);
       }
       downloadCsv("api-keys-all.csv", rows);
     });
 
     $("btn-refresh-keys").addEventListener("click", async () => {
       await loadDashboardData();
-      showToast("列表已刷新");
+      showToast("数据已刷新");
     });
 
     $("keys-tbody").addEventListener("click", async (e) => {
@@ -877,12 +1136,17 @@
       if (btn.classList.contains("btn-reveal")) {
         if (revealedKeyIds.has(id)) revealedKeyIds.delete(id);
         else revealedKeyIds.add(id);
-        renderKeysTable(currentKeys);
+        renderKeysTable();
         return;
       }
       if (btn.classList.contains("btn-copy-one")) {
         const val = btn.dataset.key || "";
         const ok = await copyText(val);
+        if (ok) {
+          const oldTxt = btn.textContent;
+          btn.textContent = "已复制 ✓";
+          setTimeout(() => { btn.textContent = oldTxt; }, 1800);
+        }
         showToast(ok ? "已复制 API Key" : "自动复制失败，请点击显示后手动复制", !ok);
         return;
       }
@@ -895,7 +1159,7 @@
           body: JSON.stringify({ dailyLimit }),
         });
         if (!res.ok) return showToast("更新限额失败", true);
-        showToast("每日下载限额已更新");
+        showToast("每日限额已更新");
         await loadDashboardData();
         return;
       }
@@ -922,6 +1186,7 @@
         return;
       }
       if (btn.classList.contains("btn-del-key")) {
+        if (!confirm("确定要删除该 API Key 吗？关联的客户端将无法再调用本服务。")) return;
         const res = await fetch(`/api/v1/admin/keys/${id}`, {
           method: "DELETE",
           headers: adminHeaders(),
@@ -959,6 +1224,7 @@
     });
 
     $("btn-clear-cache").addEventListener("click", async () => {
+      if (!confirm("确定要清空全部本地文献缓存吗？")) return;
       const res = await fetch("/api/v1/admin/cache/clear", {
         method: "POST",
         headers: adminHeaders(),
@@ -973,6 +1239,9 @@
       const currentPassword = $("acct-current-pw").value;
       const newUsername = $("acct-new-user").value.trim();
       const newPassword = $("acct-new-pw").value;
+      if (!currentPassword || !newUsername || !newPassword) {
+        return showToast("请完整填写当前密码、新账号与新密码", true);
+      }
       const res = await fetch("/api/v1/admin/account", {
         method: "POST",
         headers: adminHeaders({ "Content-Type": "application/json" }),
